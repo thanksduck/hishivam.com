@@ -1,0 +1,114 @@
+name: Deploy
+
+# Push to main → CI → ship the static site to the hishivam server (Tailscale SSH, ephemeral tag:ci node).
+# The only GitHub secret is PROTON_PASS_TOKEN (environment production); the Tailscale OAuth client
+# comes from Proton Pass vault CI. See docs/ci-cd.md.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "astro.config.mjs"
+      - "package.json"
+      - "bun.lock"
+      - "deploy/nginx/**"
+      - "scripts/deploy.sh"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: What to deploy
+        type: choice
+        options: [site, nginx, both]
+        default: site
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      site: ${{ steps.diff.outputs.site }}
+      nginx: ${{ steps.diff.outputs.nginx }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          TARGET: ${{ inputs.target }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [[ $EVENT == workflow_dispatch ]]; then
+            [[ $TARGET == site || $TARGET == both ]] && echo site=true >>"$GITHUB_OUTPUT"
+            [[ $TARGET == nginx || $TARGET == both ]] && echo nginx=true >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ -z $BEFORE || $BEFORE =~ ^0+$ ]] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            printf 'site=true\nnginx=true\n' >>"$GITHUB_OUTPUT"; exit 0
+          fi
+          files=$(git diff --name-only "$BEFORE" "$SHA")
+          grep -qvE '^deploy/nginx/' <<<"$files" && echo site=true >>"$GITHUB_OUTPUT"
+          grep -qE '^deploy/nginx/' <<<"$files" && echo nginx=true >>"$GITHUB_OUTPUT"
+          true
+
+  deploy:
+    needs: [ci, changes]
+    if: needs.changes.outputs.site == 'true' || needs.changes.outputs.nginx == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://hishivam.com
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile
+      - name: Compression tools
+        run: sudo apt-get install -y -qq brotli zstd >/dev/null
+
+      - name: Load Tailscale client (Proton Pass)
+        id: ts
+        uses: protonpass/load-secret-action@e51765b8ef320ff9304a1f6523737714b67c5ddf # main 2026-09-10; v1.1.0 has no dist/
+        env:
+          PROTON_PASS_PERSONAL_ACCESS_TOKEN: ${{ secrets.PROTON_PASS_TOKEN }}
+          TS_OAUTH_CLIENT_ID: pass://CI/tailscale-bombay-beaufort/oauth_client_id
+          TS_OAUTH_SECRET: pass://CI/tailscale-bombay-beaufort/oauth_secret
+      - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ steps.ts.outputs.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ steps.ts.outputs.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          hostname: hishivam-ci-${{ github.run_id }}
+          ping: hishivam
+      - name: SSH to hishivam
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          echo 'hishivam ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDdZwygPP+EFyqFsj4aGYqzkSnQ6isox8V0G8BzfIYT+' >> ~/.ssh/known_hosts
+          printf 'Host hishivam\n  User root\n  StrictHostKeyChecking yes\n' >> ~/.ssh/config
+          ssh hishivam true
+
+      - name: nginx config
+        if: needs.changes.outputs.nginx == 'true'
+        run: bash scripts/deploy.sh --nginx
+      - name: Site
+        if: needs.changes.outputs.site == 'true'
+        run: bash scripts/deploy.sh
+      - name: Smoke test
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://hishivam.com/)
+          echo "https://hishivam.com/ → $code"; [[ $code == 200 ]]

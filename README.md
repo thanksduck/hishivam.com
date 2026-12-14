@@ -5,8 +5,8 @@ Portfolio for **Shivam Shukla** (hishivam.com): Astro 7 + Tailwind v4 + GSAP + L
 ```bash
 bun install
 bun run dev      # http://localhost:4322
-bun run build    # static output in dist/client
-bun run deploy   # build + wrangler deploy to the `hishivam` Worker (hishivam.com)
+bun run build    # static output in dist/
+bun run deploy   # build + precompress + atomic release on the hishivam server + IndexNow ping
 bun run check    # Biome
 ```
 
@@ -30,7 +30,21 @@ All content lives in `src/data/`:
 `prefers-reduced-motion` disables the loader and all motion; touch devices get tap/drag versions of hover effects.
 
 ## Deploy
-Cloudflare Workers static assets via `@astrojs/cloudflare` (`wrangler.jsonc`, Worker `hishivam`, custom domain `hishivam.com`). Pushes to `main` deploy through Workers Builds (build command `bun run build`, deploy command `bunx wrangler deploy`). `workers/www-redirect/` is a separate one-off Worker that 301s `www.hishivam.com` to the apex; redeploy it with `bunx wrangler deploy -c workers/www-redirect/wrangler.jsonc`.
+Self-hosted on the `hishivam` server (Debian 13, nginx mainline, HTTP/2 + HTTP/3, Let's Encrypt ECDSA cert).
+`scripts/deploy.sh` builds, precompresses every text file (`.gz` / `.br` / `.zst`), uploads it to
+`/var/www/hishivam.com/releases/<timestamp>`, swaps the `current` symlink atomically (keeps 5 releases),
+and pings IndexNow (Bing, Yandex…) with every sitemap URL.
+
+```bash
+bun run deploy                 # ship
+bun run deploy -- --rollback   # back to the previous release
+bun run deploy -- --nginx      # install deploy/nginx/* on the server and reload
+DEPLOY_HOST=root@hishivam-direct bun run deploy   # when not on Tailscale
+```
+
+nginx config lives in `deploy/nginx/`: `www` and `http` 301 to `https://hishivam.com`, `/_astro/*` is cached
+immutable for a year, HTML revalidates on every load (ETag → 304), real 404 page, HSTS + security headers.
+Pages use trailing slashes (`trailingSlash: "always"`), matching the canonical and sitemap URLs.
 
 ## SEO
 The brand name and aliases ("Hi Shivam", "hishivam", …) live in `profile.ts` (`siteName`, `aliases`) and feed the `<title>`, `og:site_name` and the WebSite/Person JSON-LD in `Base.astro`. Regenerate the social card with `bun scripts/og.mjs`.

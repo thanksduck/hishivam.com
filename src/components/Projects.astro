@@ -45,7 +45,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
                   ))}
                 </div>
                 <div class="mt-auto flex flex-wrap items-center gap-3 pt-8">
-                  <a href={`/projects/${p.slug}`} class="btn btn-primary" data-cursor="read">
+                  <a href={`/projects/${p.slug}/`} class="btn btn-primary" data-cursor="read">
                     <span>Case study</span>
                     <span class="arrow">→</span>
                   </a>
@@ -58,7 +58,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
                 </div>
               </div>
               <a
-                href={`/projects/${p.slug}`}
+                href={`/projects/${p.slug}/`}
                 class="group order-1 block min-w-0 lg:order-2"
                 aria-label={`${p.title} case study`}
                 data-cursor="view"
@@ -87,7 +87,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
         {
           moreWork.map((p, i) => (
             <a
-              href={`/projects/${p.slug}`}
+              href={`/projects/${p.slug}/`}
               data-grid-card
               data-cursor="view"
               class="grid-card group relative flex min-w-0 flex-col rounded-[1.25rem] border border-line bg-surface p-3 sm:p-4"

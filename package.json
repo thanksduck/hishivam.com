@@ -8,11 +8,9 @@
     "preview": "astro preview --port 4322",
     "check": "biome check .",
     "format": "biome format --write .",
-    "generate-types": "wrangler types",
-    "deploy": "astro build && wrangler deploy"
+    "deploy": "bash scripts/deploy.sh"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.3.4",
     "@astrojs/react": "^7.0.0",
     "@astrojs/sitemap": "^3.7.4",
     "@tailwindcss/vite": "^4.3.3",
@@ -22,8 +20,7 @@
     "motion": "^14.0.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "tailwindcss": "^4.3.3",
-    "wrangler": "^4.149.0"
+    "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.15",

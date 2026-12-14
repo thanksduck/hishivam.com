@@ -1,18 +1,30 @@
 // @ts-check
-import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig, sessionDrivers } from "astro/config";
+import { defineConfig } from "astro/config";
 
+// Plain static build (dist/), served by nginx on the hishivam.com server.
+// See deploy/ for the nginx vhost and scripts/deploy.sh for the release flow.
 export default defineConfig({
   site: "https://hishivam.com",
   output: "static",
-  // Fully prerendered site: compile images at build time and keep sessions off KV,
-  // so the adapter doesn't provision an Images binding or a KV namespace.
-  adapter: cloudflare({ imageService: "compile" }),
-  session: { driver: sessionDrivers.lruCache() },
-  integrations: [react(), sitemap()],
+  // /projects/foo/ → dist/projects/foo/index.html; nginx 301s the slash-less form,
+  // so every page has exactly one URL and it matches the canonical tag.
+  trailingSlash: "always",
+  build: { format: "directory", inlineStylesheets: "auto" },
+  compressHTML: true,
+  integrations: [
+    react(),
+    sitemap({
+      lastmod: new Date(),
+      changefreq: "weekly",
+      serialize: (item) => ({
+        ...item,
+        priority: item.url === "https://hishivam.com/" ? 1.0 : 0.8,
+      }),
+    }),
+  ],
   vite: { plugins: [tailwindcss()] },
   prefetch: { prefetchAll: true },
   devToolbar: { enabled: false },
