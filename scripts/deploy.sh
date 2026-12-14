@@ -2,7 +2,8 @@
 # Build hishivam.com and ship it to the server as an atomic release.
 #   bun run deploy                 build, precompress, upload, switch, ping IndexNow
 #   bun run deploy -- --nginx      install deploy/nginx/* on the server and reload nginx
-#   bun run deploy -- --rollback   point `current` back at the previous release
+#   bun run deploy -- --rollback   point `current` at the release deployed before it (repeat to go further back)
+# Releases are named in UTC and ordered by age (mtime), never by name: CI runs in UTC, the laptop in IST.
 # DEPLOY_HOST overrides the target (default root@hishivam over Tailscale; root@hishivam-direct without it).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,7 +21,10 @@ case ${1:-} in
     ssh "$HOST" 'nginx -t && systemctl reload nginx && echo "nginx reloaded"'
     exit ;;
   --rollback)
-    ssh "$HOST" "set -e; cd $BASE; prev=\$(ls -1d releases/* | sort | tail -2 | head -1); ln -sfn \"\$prev\" current.tmp && mv -T current.tmp current; echo \"current → \$prev\""
+    ssh "$HOST" "set -e; cd $BASE; live=\$(readlink current)
+      prev=\$(ls -1dt releases/* | awk -v l=\"\$live\" 'f { print; exit } \$0 == l { f = 1 }')
+      [ -n \"\$prev\" ] || { echo \"✗ no release older than \$live\" >&2; exit 1; }
+      ln -sfn \"\$prev\" current.tmp && mv -T current.tmp current; echo \"current → \$prev (was \$live)\""
     exit ;;
 esac
 
@@ -32,15 +36,16 @@ find dist -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*
   -o -name '*.xml' -o -name '*.svg' -o -name '*.txt' -o -name '*.webmanifest' \) -size +256c -print0 |
   xargs -0 -P 8 -I{} sh -c 'gzip -9 -k -n -f "$1" && brotli -q 11 -k -f "$1" && zstd -19 -q -k -f "$1"' _ {}
 
-REL=$(date +%Y%m%d-%H%M%S)
+REL=$(date -u +%Y%m%d-%H%M%S)
 echo "› uploading release $REL to $HOST"
 TAR_FLAGS=(); [[ $(uname) == Darwin ]] && TAR_FLAGS=(--no-mac-metadata --no-xattrs)
 COPYFILE_DISABLE=1 tar "${TAR_FLAGS[@]}" -C dist -czf - . |
   ssh "$HOST" "set -e
     mkdir -p $BASE/releases/$REL && tar -C $BASE/releases/$REL -xzf - --no-same-owner
     chmod -R u=rwX,go=rX $BASE/releases/$REL
+    touch $BASE/releases/$REL   # mtime = deploy time (tar restored dist/'s)
     cd $BASE && ln -sfn releases/$REL current.tmp && mv -T current.tmp current
-    ls -1d releases/* | sort | head -n -$KEEP | xargs -r rm -rf
+    live=\$(readlink current); ls -1dt releases/* | grep -vxF \"\$live\" | tail -n +$KEEP | xargs -r rm -rf
     echo \"✔ live: \$(readlink current)\""
 
 # Tell Bing / Yandex / Seznam / Naver (IndexNow) about every URL in the sitemap.
