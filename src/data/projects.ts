@@ -30,6 +30,8 @@ export type Project = {
   /** Fake URL shown in the cover's window bar. */
   path?: string;
   links: { label: string; href: string }[];
+  /** A phone screenshot shown beside the case study. */
+  phone?: { image: string; alt: string; caption: string };
   /** schema.org applicationCategory, for apps with a store listing. */
   appCategory?: string;
   /** Featured projects get the big sticky stacking cards. */
@@ -73,6 +75,11 @@ export const projects: Project[] = [
     year: "2026",
     accent: "#38bdf8",
     image: "spentowl.png",
+    phone: {
+      image: "spentowl-iphone.webp",
+      alt: "SpentOwl on iPhone: the Home screen with this month's spending, quick Expense and Income buttons and the Lock Screen Live Activity switch",
+      caption: "iPhone · guest mode",
+    },
     appCategory: "FinanceApplication",
     path: "spentowl.com/reports?range=month",
     links: [
@@ -201,8 +208,8 @@ export const projects: Project[] = [
     cover: "mail",
     path: "api.1as.in/v1/aliases",
     links: [
-      { label: "Frontend", href: "https://n3y.in/oas" },
-      { label: "Backend", href: "https://n3y.in/oas-api" },
+      { label: "Website", href: "https://1as.in/" },
+      { label: "Source", href: "https://github.com/thanksduck/mail" },
     ],
     featured: true,
   },
@@ -340,7 +347,12 @@ export const projects: Project[] = [
     accent: "#ff9f43",
     cover: "traffic",
     path: "dtlcs/junction-04",
-    links: [{ label: "View project", href: "https://n3y.in/dtlcs" }],
+    links: [
+      {
+        label: "View project",
+        href: "https://gne9.gndec.ac.in/prcs103_majorproject_jan-may24/g26_gursimar2104223_rohini2104228_shivam2004663",
+      },
+    ],
   },
   {
     slug: "simple-blog",
@@ -361,7 +373,7 @@ export const projects: Project[] = [
     accent: "#b18cff",
     cover: "blog",
     path: "blog/new-post.md",
-    links: [{ label: "View blog", href: "https://n3y.in/blog" }],
+    links: [],
   },
 ];
 

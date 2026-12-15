@@ -121,7 +121,7 @@ Every profile below should say **Shivam Shukla**, **Ludhiana**, **product engine
 - GitHub, X/Twitter, Instagram (already linked)
 - **Use direct URLs in `sameAs`**, not `n3y.in/...`. Google follows the redirect for users, but `sameAs`
   should be the canonical profile URL (`https://github.com/<user>`, `https://www.linkedin.com/in/<id>/`).
-  This is a quick fix: send me the real URLs.
+  Done on hishivam.com (2026-12-15); use the same direct URLs everywhere else.
 - Later: a Wikidata item, once you have independent coverage (press, talks, a popular repo). Wikidata is
   the strongest single source for knowledge panels. Don't create it before you have references, or it gets deleted.
 - Google Search Console + Bing Webmaster Tools for hishivam.com and spentowl.com (needed for phase 6:

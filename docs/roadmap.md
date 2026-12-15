@@ -92,6 +92,30 @@ src/
 | 6 | SEO lab: beacons, Search Console import, keyword tracker | measurable ranking work |
 | 7 | Studio (visual preview of drafts) | |
 | 8 | Agents: Markdown twins, MCP | |
+| 9 | Live showcase + "Ask Shivam" (below) | project pages you can use, a site that answers |
+
+### Phase 9: live showcase and on-device AI
+
+Everything here is progressive: crawlers and old browsers get the static HTML case study, capable
+browsers get more, loaded only after the page is idle or on click.
+
+- **Live project view** (the arbilens studio idea, for visitors): on each project page a device frame
+  (desktop / tablet / phone switch) that loads the real app in an iframe on click: SpentOwl's interactive
+  demo, a read-only sandbox account, or the guest mode. Apps that refuse framing fall back to a recorded
+  walkthrough (screenshots + scripted cursor on canvas). Needs `frame-ancestors https://hishivam.com` on
+  each app's CSP and a demo deep link (spentowl.com has an "Interactive Demo" section with no anchor yet).
+- **Ask Shivam, on device**: a small chat that answers questions about Shivam and the projects with
+  Chrome's built-in model (Prompt API, `LanguageModel`, Gemini Nano), grounded on `/llms-full.txt` so it
+  only states facts the site states. No server cost, nothing leaves the device. Feature-detect: when the
+  model isn't available, fall back to a hishivam-api endpoint (rate-limited, same grounding) or to plain
+  search over the same text.
+- **Built-in AI extras** where Chrome has them: Summarizer API ("TL;DR this post"), Translator API (Hindi /
+  Punjabi versions of a post on the fly), Writer API not needed.
+- **WebMCP** (`navigator.modelContext`): register read-only tools (`getProfile`, `listProjects`,
+  `getProject`, `searchPosts`, `contact`) so browser agents use the site through typed calls instead of
+  scraping. Mirrors the API's MCP server from phase 8.
+- Analytics events for each of these (opened demo, asked a question) feed the SEO lab, so we can see what
+  people actually try.
 
 ## Needs from Shivam (when we reach the phase)
 

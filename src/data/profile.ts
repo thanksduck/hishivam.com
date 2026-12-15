@@ -24,16 +24,22 @@ export const profile = {
   tagline: "Passionate developer. Problem solver. Continuous learner.",
   summary:
     "I design, build and run whole products: typed Bun + Elysia backends, web apps, iPhone and Android apps, AI features and the servers they run on.",
-  email: "shivam@1as.in",
+  email: "mail@hishivam.com",
   /** Country code + number, digits only (used for wa.me links). */
   whatsapp: "919465321229",
-  twitter: { handle: "@sivm99", href: "https://n3y.in/x" },
+  twitter: { handle: "@sivm99", href: "https://x.com/sivm99" },
   socials: [
-    { label: "Twitter", href: "https://n3y.in/x" },
-    { label: "LinkedIn", href: "https://n3y.in/ln" },
-    { label: "GitHub", href: "https://n3y.in/gh" },
-    { label: "Instagram", href: "https://n3y.in/ig" },
-    { label: "Facebook", href: "https://n3y.in/fb" },
+    { label: "Twitter", href: "https://x.com/sivm99" },
+    {
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/in/shivam-shukla-910537228/",
+    },
+    { label: "GitHub", href: "https://github.com/sivm99" },
+    { label: "Instagram", href: "https://www.instagram.com/sivms99/" },
+    {
+      label: "Facebook",
+      href: "https://www.facebook.com/profile.php?id=100058746855758",
+    },
   ],
   about: [
     "Hi, I'm Shivam. Shivam Shukla, a product engineer from Ludhiana, Punjab, India. I take a product from the first schema to the store listing and make the calls in between: architecture, data model, security, hosting and what ships first.",

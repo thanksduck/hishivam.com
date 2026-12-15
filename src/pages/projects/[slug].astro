@@ -1,6 +1,7 @@
 ---
+import { Image } from "astro:assets";
 import ProjectCover from "@/components/ProjectCover.astro";
-import { projects } from "@/data/projects";
+import { projects, screenshot } from "@/data/projects";
 import Base from "@/layouts/Base.astro";
 
 export function getStaticPaths() {
@@ -11,6 +12,7 @@ export function getStaticPaths() {
 }
 
 const { project: p, next, index } = Astro.props;
+const phone = screenshot(p.phone?.image);
 
 // Apps with a store listing are SoftwareApplications authored by the site's Person,
 // which ties the app's own site and store pages to Shivam's entity.
@@ -116,6 +118,20 @@ const ld = stores.length
               </div>
             </div>
           </div>
+          {
+            phone && (
+              <figure data-reveal class="mx-auto mt-8 w-56 max-w-full">
+                <Image
+                  src={phone}
+                  alt={p.phone!.alt}
+                  widths={[224, 448]}
+                  sizes="224px"
+                  class="rounded-[2rem] border-4 border-line shadow-2xl"
+                />
+                <figcaption class="label mt-3 text-center">{p.phone!.caption}</figcaption>
+              </figure>
+            )
+          }
         </aside>
       </div>
 
