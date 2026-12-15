@@ -7,6 +7,7 @@ import {
   prefersReducedMotion,
   resetCleanup,
   ScrollTrigger,
+  splitChars,
 } from "./fx/core";
 import {
   heroIntro,
@@ -60,6 +61,7 @@ export function initPage() {
   mobileMenu(() => lenis, reduced);
   copyButtons();
   if (reduced) return;
+  splitChars();
 
   if (!lenis) startLenis();
   if (location.hash) {

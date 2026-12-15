@@ -30,6 +30,8 @@ export type Project = {
   /** Fake URL shown in the cover's window bar. */
   path?: string;
   links: { label: string; href: string }[];
+  /** schema.org applicationCategory, for apps with a store listing. */
+  appCategory?: string;
   /** Featured projects get the big sticky stacking cards. */
   featured?: boolean;
 };
@@ -38,6 +40,54 @@ const BACKEND = "Backend developer";
 
 export const projects: Project[] = [
   /* ---------------- Featured ---------------- */
+  {
+    slug: "spentowl",
+    title: "SpentOwl",
+    kicker: "My product · Google Play · TestFlight · Web",
+    summary:
+      "SpentOwl is my personal finance app: expenses, budgets, bill splits with friends and reports, on Android, iPhone and the web, from one typed codebase.",
+    description: [
+      "SpentOwl started as a finance tracker and grew into a full product I design, build and run myself. Log income and expenses in rupees (or dollars, converted at that day's rate), split bills with friends and groups, track accounts, budgets, recurring entries, events and savings goals, and read day, week, month and year reports.",
+      "It ships to three platforms from one Bun monorepo: an Elysia + Drizzle + PostgreSQL API, a React 19 web app, and an Expo app for iPhone and Android with home-screen widgets, passkeys and offline writes that sync through an outbox when the phone is back online. The phone app also works without an account in guest mode.",
+      "I run it on my own server: push to main deploys the API and web, and CI uploads Android builds to Google Play and iPhone builds to TestFlight.",
+    ],
+    highlights: [
+      "Android, iPhone and web from one typed codebase",
+      "Offline-first writes with conflict-safe sync",
+      "Bill splits: equal, exact, percentage or shares",
+      "Passkey sign-in and guest mode",
+      "Reports, budgets, recurring entries and goals",
+      "Self-hosted with push-to-deploy CI to both stores",
+    ],
+    stack: [
+      "Bun",
+      "Elysia",
+      "Drizzle",
+      "PostgreSQL",
+      "React 19",
+      "TanStack",
+      "Expo",
+      "Swift widgets",
+    ],
+    role: "Founder · sole engineer",
+    year: "2026",
+    accent: "#38bdf8",
+    image: "spentowl.png",
+    appCategory: "FinanceApplication",
+    path: "spentowl.com/reports?range=month",
+    links: [
+      { label: "Open SpentOwl", href: "https://spentowl.com/" },
+      {
+        label: "Google Play",
+        href: "https://play.google.com/store/apps/details?id=lol.u4.ft",
+      },
+      {
+        label: "iPhone beta (TestFlight)",
+        href: "https://testflight.apple.com/join/UeFyP8BJ",
+      },
+    ],
+    featured: true,
+  },
   {
     slug: "myastalife",
     title: "MyAstaLife",
@@ -66,6 +116,7 @@ export const projects: Project[] = [
     year: "2025",
     accent: "#22c55e",
     image: "myastalife.png",
+    appCategory: "ShoppingApplication",
     path: "api.myastalife.com/v1/orders",
     links: [
       { label: "Website", href: "https://myastalife.com/" },
@@ -73,40 +124,11 @@ export const projects: Project[] = [
         label: "Google Play",
         href: "https://play.google.com/store/apps/details?id=com.myastalife.app",
       },
+      {
+        label: "App Store",
+        href: "https://apps.apple.com/app/myastalife/id6815791873",
+      },
     ],
-    featured: true,
-  },
-  {
-    slug: "finance-tracker",
-    title: "Finance Tracker",
-    kicker: "Installable PWA",
-    summary:
-      "Record income and expenses date-wise, then see day, week, month and year reports with charts, budgets and savings goals.",
-    description: [
-      "A personal finance tracker that feels like a native app on phones. Credits and debits are logged by date, reports roll up by day, week, month and year, and recurring entries are added automatically.",
-      "It's a typed monorepo: Elysia + Drizzle on the server, with an end-to-end type-safe Eden client so the React frontend and the API can never drift apart.",
-    ],
-    highlights: [
-      "Report aggregation by day, week, month and year",
-      "Budgets, recurring entries and savings goals",
-      "Passkey (WebAuthn) and OTP sign-in",
-      "End-to-end types through Eden",
-    ],
-    stack: [
-      "Bun",
-      "Elysia",
-      "Drizzle",
-      "PostgreSQL",
-      "React 19",
-      "TanStack",
-      "PWA",
-    ],
-    role: BACKEND,
-    year: "2026",
-    accent: "#38bdf8",
-    image: "finance-tracker.png",
-    path: "api/reports?range=month",
-    links: [{ label: "Live app", href: "https://tracker.com.u4.lol/" }],
     featured: true,
   },
   {

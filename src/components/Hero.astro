@@ -2,7 +2,6 @@
 import { profile } from "@/data/profile";
 import { allSkills } from "@/data/skills";
 
-const chars = (word: string) => [...word];
 const meta = [
   { k: "based in", v: "Ludhiana, IN" },
   { k: "focus", v: profile.facts.specialization },
@@ -20,19 +19,14 @@ const meta = [
       <span><span class="text-accent">[200 OK]</span> available for new projects</span>
     </p>
 
-    <h1 data-hero-title class="font-display font-bold leading-[0.88] tracking-[-0.04em] select-none" aria-label={profile.name}>
-      <span class="block text-[clamp(3.6rem,17vw,13.5rem)]" aria-hidden="true">
-        {chars(profile.firstName).map((c) => <span class="hero-char" data-hero-char data-c={c}>{c}</span>)}
-      </span>
-      <span class="block text-[clamp(3.6rem,17vw,13.5rem)] sm:pl-[0.6em]" aria-hidden="true">
-        {
-          chars(profile.lastName).map((c) => (
-            <span class="hero-char text-outline" data-hero-char data-c={c}>
-              {c}
-            </span>
-          ))
-        }
-        <span class="hero-char text-accent" data-hero-char data-c=".">.</span>
+    <h1 data-hero-title class="font-display font-bold leading-[0.88] tracking-[-0.04em] select-none">
+      <span class="block text-[clamp(3.6rem,17vw,13.5rem)]" data-split="hero">{profile.firstName}</span>
+      <span class="block text-[clamp(3.6rem,17vw,13.5rem)] sm:pl-[0.6em]">
+        <span class="text-outline" data-split="hero" data-split-class="text-outline">{profile.lastName}</span><span
+          class="text-accent"
+          data-split="hero"
+          data-split-class="text-accent">.</span
+        >
       </span>
     </h1>
 

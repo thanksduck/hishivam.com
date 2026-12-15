@@ -139,7 +139,8 @@
   html.js-motion [data-json-line] {
     clip-path: inset(0% 100% 0% 0%);
   }
-  html.js-motion [data-hero-char] {
+  html.js-motion [data-hero-char],
+  html.js-motion [data-split="hero"]:not([data-split-done]) {
     opacity: 0;
   }
 

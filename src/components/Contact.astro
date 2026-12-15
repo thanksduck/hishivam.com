@@ -14,19 +14,11 @@ const waLink = `https://wa.me/${profile.whatsapp}?text=${encodeURIComponent(
       <span class="text-accent">// 05</span><span class="h-px w-10 bg-line" data-draw></span><span>contact</span>
     </p>
 
-    <h2
-      data-spring
-      class="font-display text-[clamp(3rem,13vw,11rem)] font-bold leading-[0.9] tracking-[-0.045em] select-none"
-      aria-label={lines.join(" ")}
-    >
+    <h2 data-spring class="font-display text-[clamp(3rem,13vw,11rem)] font-bold leading-[0.9] tracking-[-0.045em] select-none">
       {
         lines.map((l, li) => (
-          <span class={`block whitespace-nowrap ${li === 1 ? "text-accent" : ""}`} aria-hidden="true">
-            {[...l].map((c) => (
-              <span class="spring-char" data-spring-char>
-                {c === " " ? " " : c}
-              </span>
-            ))}
+          <span class={`block whitespace-nowrap ${li === 1 ? "text-accent" : ""}`} data-split="spring">
+            {l}
           </span>
         ))
       }

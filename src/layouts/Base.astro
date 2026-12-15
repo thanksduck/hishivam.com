@@ -6,12 +6,19 @@ import Nav from "@/components/Nav.astro";
 import { profile } from "@/data/profile";
 import "@/styles/global.css";
 
-type Props = { title?: string; description?: string; noindex?: boolean };
+type Props = {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  /** Extra JSON-LD nodes for this page; refer to the author as { "@id": `${site}#person` }. */
+  ld?: Record<string, unknown>[];
+};
 
 const {
   title = `${profile.name} · ${profile.siteName} · ${profile.title}`,
-  description = `Hi, I'm Shivam Shukla, a ${profile.title} from India. ${profile.summary}`,
+  description = `Hi, I'm Shivam Shukla, a product engineer from Ludhiana, India. ${profile.summary}`,
   noindex = false,
+  ld = [],
 } = Astro.props;
 const site = Astro.site!.toString();
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -87,6 +94,7 @@ if (Astro.url.pathname.startsWith("/projects/")) {
     ],
   });
 }
+graph.push(...ld);
 const jsonLd = { "@context": "https://schema.org", "@graph": graph };
 
 const bootLines = [

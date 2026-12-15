@@ -11,9 +11,38 @@ export function getStaticPaths() {
 }
 
 const { project: p, next, index } = Astro.props;
+
+// Apps with a store listing are SoftwareApplications authored by the site's Person,
+// which ties the app's own site and store pages to Shivam's entity.
+const site = Astro.site!.toString();
+const stores = p.links.filter((l) =>
+  /play\.google|apps\.apple|testflight/.test(l.href),
+);
+const os = [
+  stores.some((l) => l.href.includes("play.google")) && "Android",
+  stores.some((l) => /apps\.apple|testflight/.test(l.href)) && "iOS",
+].filter(Boolean);
+const ld = stores.length
+  ? [
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${new URL(`/projects/${p.slug}/`, site)}#app`,
+        name: p.title,
+        description: p.summary,
+        applicationCategory: p.appCategory,
+        operatingSystem: [...os, "Web"].join(", "),
+        url: p.links[0]?.href,
+        sameAs: p.links.map((l) => l.href),
+        offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+        ...(p.role.startsWith("Founder")
+          ? { author: { "@id": `${site}#person` } }
+          : { contributor: { "@id": `${site}#person` } }),
+      },
+    ]
+  : [];
 ---
 
-<Base title={`${p.title} · Shivam Shukla · Hi Shivam`} description={p.summary}>
+<Base title={`${p.title} · Shivam Shukla · Hi Shivam`} description={p.summary} ld={ld}>
   <article class="pt-28 pb-10 sm:pt-36" style={`--cv:${p.accent}`}>
     <div class="container-x">
       <a href="/#projects" data-hero-fade class="inline-flex items-center gap-2 font-mono text-xs text-muted hover:text-fg">

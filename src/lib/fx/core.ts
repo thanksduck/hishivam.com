@@ -93,6 +93,30 @@ export function resetCleanup() {
   controller = new AbortController();
 }
 
+/**
+ * Splits `[data-split="<name>"]` text into one span per letter (class `<name>-char`, attribute
+ * `data-<name>-char`), so the HTML itself keeps plain words for crawlers and screen readers.
+ */
+export function splitChars() {
+  for (const el of $$("[data-split]:not([data-split-done])")) {
+    const name = el.dataset.split;
+    const extra = el.dataset.splitClass ?? "";
+    const text = el.textContent?.trim() ?? "";
+    el.setAttribute("aria-label", text);
+    el.textContent = "";
+    for (const c of text) {
+      const span = document.createElement("span");
+      span.className = `${name}-char ${extra}`.trim();
+      span.setAttribute(`data-${name}-char`, "");
+      span.setAttribute("aria-hidden", "true");
+      span.dataset.c = c;
+      span.textContent = c === " " ? " " : c;
+      el.append(span);
+    }
+    el.setAttribute("data-split-done", "");
+  }
+}
+
 /** Reads a CSS custom property off <html> (theme-aware colours for canvas). */
 export const cssVar = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();

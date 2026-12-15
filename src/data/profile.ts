@@ -2,7 +2,7 @@ export const profile = {
   name: "Shivam Shukla",
   firstName: "Shivam",
   lastName: "Shukla",
-  title: "Backend & AI Engineer",
+  title: "Product Engineer · Backend & AI",
   /** Site brand, as people search for it. Feeds <title>, og:site_name and JSON-LD. */
   siteName: "Hi Shivam",
   aliases: [
@@ -14,15 +14,16 @@ export const profile = {
     "sivm99",
   ],
   roles: [
-    "Backend Engineer",
+    "Product Engineer",
+    "Backend & Systems Engineer",
     "AI Engineer",
-    "REST API Designer",
-    "Full Stack Builder",
+    "iOS & Android App Builder",
+    "Self-hosted Infra",
   ],
   location: "Ludhiana, Punjab · India",
   tagline: "Passionate developer. Problem solver. Continuous learner.",
   summary:
-    "I build robust REST APIs, AI-powered products and cloud-deployed services, and I can ship the full stack around them.",
+    "I design, build and run whole products: typed Bun + Elysia backends, web apps, iPhone and Android apps, AI features and the servers they run on.",
   email: "shivam@1as.in",
   /** Country code + number, digits only (used for wa.me links). */
   whatsapp: "919465321229",
@@ -35,8 +36,8 @@ export const profile = {
     { label: "Facebook", href: "https://n3y.in/fb" },
   ],
   about: [
-    "Hi, I'm Shivam. Shivam Shukla, a 22-year-old Backend & AI Engineer from India with a passion for building elegant solutions to complex problems. Based in Ludhiana, Punjab, I've trained in machine learning and work across backend, AI and the full web stack.",
-    "I specialise in backend development and AI: robust REST APIs, database schemas, secure authentication, LLM-powered chatbots and RAG, deployed to the cloud. Whether it's email routing, URL shorteners or traffic management systems, every project gets the same care for quality and performance.",
+    "Hi, I'm Shivam. Shivam Shukla, a product engineer from Ludhiana, Punjab, India. I take a product from the first schema to the store listing and make the calls in between: architecture, data model, security, hosting and what ships first.",
+    "My own app SpentOwl is live on Google Play, in TestFlight beta on iPhone and on the web, and I build the backend behind MyAstaLife on the App Store and Play Store. Under them: typed Bun + Elysia APIs, PostgreSQL and SQLite with Drizzle, passkeys and Telegram sign-in, offline-first sync, AI agents and RAG, and a self-hosted server with push-to-deploy CI.",
     "When I'm not coding, I'm exploring new tech, contributing to open source, or sharing what I learn with the developer community.",
   ],
   approach: [
@@ -49,7 +50,7 @@ export const profile = {
   facts: {
     location: "Ludhiana, Punjab, India",
     education: "GNDEC Ludhiana",
-    specialization: "Backend & AI",
+    specialization: "Products · Backend · AI",
     website: "hishivam.com",
     openToWork: true,
   },
