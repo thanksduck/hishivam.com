@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "bun run --watch src/index.ts",
-    "build": "bun build --minify-whitespace --minify-syntax --target bun --outfile server.js ./src/index.ts",
+    "build": "bun build --minify-whitespace --minify-syntax --target bun --define process.env.NODE_ENV=\"\\\"production\\\"\" --outfile server.js ./src/index.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate && bun src/db/scripts/bundle-migrations.ts",

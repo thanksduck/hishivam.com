@@ -18,6 +18,8 @@ Group=hishivam
 EnvironmentFile=/etc/hishivam/env
 Environment=NODE_ENV=production
 Environment=DB_PATH=/var/lib/hishivam/hishivam.db
+Environment=SITE_SRC=/opt/hishivam-site/current/apps/site
+Environment=SITE_ROOT=/var/www/hishivam.com
 StateDirectory=hishivam
 StateDirectoryMode=0750
 # Bun / Vite / sharp caches of the site build (the user has no home).

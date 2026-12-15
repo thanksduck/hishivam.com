@@ -59,7 +59,7 @@ ssh "$HOST" bash <<REMOTE
   if [ "\$code" != 200 ]; then
     echo "✗ build failed (HTTP \$code)"
     jq -r '.message, (.data.log // [] | .[] | "  " + .)' /tmp/hishivam-build.json 2>/dev/null || cat /tmp/hishivam-build.json
-    if [ -n "\$prev" ]; then ln -sfn "\$prev" current.tmp && mv -T current.tmp current; echo "source → \$prev"; fi
+    if [ -n "\$prev" ]; then ln -sfn "\$prev" current.tmp && mv -T current.tmp current; echo "source → \$prev"; else rm -f current; fi
     rm -rf releases/$REL
     exit 1
   fi
