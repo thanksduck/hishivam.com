@@ -1,4 +1,5 @@
 import {
+  cp,
   lstat,
   mkdir,
   readdir,
@@ -117,6 +118,7 @@ class Builder {
     const releases = join(SITE_ROOT, "releases");
     const out = join(releases, `.${build.id}.tmp`);
     const snapshotFile = join(tmpdir(), `hishivam-snapshot-${build.id}.json`);
+    let stage = "";
 
     try {
       await mkdir(releases, { recursive: true });
@@ -125,7 +127,11 @@ class Builder {
       const src = await realpath(SITE_SRC);
       await writeFile(snapshotFile, JSON.stringify(contentService.snapshot()));
       log(`› astro build in ${src}`);
-      await this.#astroBuild(src, out, snapshotFile, log);
+      // Astro moves files into outDir with rename(), which fails across mounts (EXDEV), and systemd mounts
+      // the source and the web root separately: build inside the source, then copy into the web root.
+      stage = join(src, `.build-${build.id}`);
+      await this.#astroBuild(src, stage, snapshotFile, log);
+      await cp(stage, out, { recursive: true });
 
       const n = await this.#precompress(out);
       log(`› precompressed ${n} files`);
@@ -147,6 +153,7 @@ class Builder {
       await rm(out, { recursive: true, force: true });
     } finally {
       await rm(snapshotFile, { force: true });
+      if (stage) await rm(stage, { recursive: true, force: true });
       build.ms = Math.round(performance.now() - t0);
       console.info(
         `[builder] ${build.id} ${build.status} in ${build.ms} ms (${reason})${build.error ? `: ${build.error}` : ""}`,
