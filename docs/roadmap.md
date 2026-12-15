@@ -125,7 +125,8 @@ browsers get more, loaded only after the page is idle or on click.
   webhook (`tg-bot.hishivam.com`), so hishivam-api can't receive its updates: the deep link
   `t.me/hishivambot?start=login_<nonce>` lands in hishivam-bot, which confirms it to hishivam-api on
   `127.0.0.1:4380/internal/…` (bearer token in both env files). That is a small change in the bot repo too.
-  Needs a TLS cert for `admin.hishivam.com` (certbot, as for the apex).
+  TLS cert for `admin.hishivam.com` issued 2026-12-16 (webroot, ECDSA P-384, auto-renews). Start prompt:
+  docs/phase-4-prompt.md.
 - Phase 6: verify hishivam.com in Google Search Console + Bing Webmaster Tools, and a Google service
   account with read access to the property (its JSON key goes in Proton Pass).
 - SpentOwl "play": a public sandbox on spentowl.com (read-only demo account or the guest mode the
