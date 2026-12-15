@@ -119,8 +119,13 @@ browsers get more, loaded only after the page is idle or on click.
 
 ## Needs from Shivam (when we reach the phase)
 
-- Phase 2: confirm the API port; DNS for `admin.hishivam.com` is already added (A/AAAA → server).
-- Phase 4: a Telegram bot for admin login (new bot, or reuse @hishivambot?) and your Telegram user id.
+- ~~Phase 2: the API port~~ (4380); DNS for `admin.hishivam.com` is already added (A/AAAA → server).
+- Phase 4, decided 2026-12-16: admin login reuses **@hishivambot** (the bot of `sivm99/hishivam-bot`), and the one
+  allowed Telegram user is `1729055751` (@thanksduck, already the bot's only chat). hishivam-bot owns that bot's
+  webhook (`tg-bot.hishivam.com`), so hishivam-api can't receive its updates: the deep link
+  `t.me/hishivambot?start=login_<nonce>` lands in hishivam-bot, which confirms it to hishivam-api on
+  `127.0.0.1:4380/internal/…` (bearer token in both env files). That is a small change in the bot repo too.
+  Needs a TLS cert for `admin.hishivam.com` (certbot, as for the apex).
 - Phase 6: verify hishivam.com in Google Search Console + Bing Webmaster Tools, and a Google service
   account with read access to the property (its JSON key goes in Proton Pass).
 - SpentOwl "play": a public sandbox on spentowl.com (read-only demo account or the guest mode the

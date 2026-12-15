@@ -26,7 +26,8 @@ gzip -9 "$dest"
 echo "created $dest.gz ($(du -h "$dest.gz" | cut -f1))"
 
 rclone copy "$ROOT/$day" "$REMOTE/$day" --no-traverse
-printf '%s %s\n' "$(date +%s)" "$dest.gz" > "$ROOT/.last-upload"
+# Same format as pg-r2-backup ("<epoch> <bytes> <file>"): hishivam-bot shows it and alerts when it is > 3 h old.
+printf '%s %s %s\n' "$(date +%s)" "$(stat -c %s "$dest.gz")" "$dest.gz" > "$ROOT/.last-upload"
 
 find "$ROOT" -type f -name '*.db.gz' -mmin +$((RETENTION_HOURS * 60)) -delete || true
 find "$ROOT" -mindepth 1 -type d -empty -delete 2>/dev/null || true

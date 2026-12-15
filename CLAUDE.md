@@ -10,3 +10,16 @@ the plan is docs/roadmap.md. Each app has its own `CLAUDE.md`: read it before wo
 - Push to `main` deploys via GitHub Actions + Proton Pass + Tailscale: see docs/ci-cd.md.
 - Keep internal links trailing-slashed (`/projects/foo/`), matching canonicals and the sitemap.
 - SEO rules (entity id `https://hishivam.com/#person`, real text in headings, one URL per page): docs/seo-playbook.md.
+- Content lives in hishivam-api's SQLite, not in git; production builds run on the server (docs/ci-cd.md).
+
+## Working on the hishivam server itself
+
+The clone is `~/Developer/git/astro/hishivam.com` (user `shivam`, pinned to mgit identity `thanksduck`: plain
+`git push` works). Production runs on the same box, so:
+- prod hishivam-api owns `127.0.0.1:4380`: run yours with `PORT=4381 bun run dev:api`. `bun run dev` / `build` read
+  prod's snapshot on 4380 unless `CONTENT_URL=http://127.0.0.1:4381/api/v1/public/snapshot` is set.
+- Ship by pushing to `main` (CI deploys). `bun run deploy*` need `root@hishivam` over SSH, which the box refuses to
+  itself: use them from the Mac, or `sudo` for one-off server work. Prod state and history: the hishivam-server repo
+  (`~/Developer/git/astro/hishivam-server`, STATUS.md).
+- Watch CI with `mgit exec thanksduck -- gh run watch <id>` once gh is logged in there; until then
+  `curl -s https://api.github.com/repos/thanksduck/hishivam.com/actions/runs?per_page=3` (public repo).
