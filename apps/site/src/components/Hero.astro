@@ -34,7 +34,7 @@ const meta = [
       <div class="max-w-xl">
         <p data-hero-fade class="font-mono text-sm sm:text-base">
           <span class="mr-2 text-accent">&gt;</span>
-          <span data-role-typer>{profile.roles[0]}</span><span class="caret"></span>
+          <span data-role-typer data-roles={JSON.stringify(profile.roles)}>{profile.roles[0]}</span><span class="caret"></span>
         </p>
         <p data-hero-fade class="mt-4 text-base text-muted sm:text-lg">Hi, I'm Shivam. {profile.summary}</p>
         <div data-hero-fade class="mt-7 flex flex-wrap gap-3">

@@ -7,10 +7,11 @@ Root `CLAUDE.md` rules apply. `bun run dev:api` from the root serves it on :4380
 
 ```
 src/
-  index.ts            openDb() → createApp() → listen on 127.0.0.1 (exports `type Server`)
+  index.ts            openDb() → createApp() → listen on 127.0.0.1 (exports `type Server`); builds the site if none is live
   app.ts              createApp(db): seed if empty, load the content into memory, mount routes (tests use it too)
   env.ts              every process.env read
-  controllers/        index.ts mounts everything under /api/v1; public-controller (read-only)
+  controllers/        index.ts mounts everything under /api/v1; public-controller (read-only);
+                      internal-controller: /internal/* (outside /api, so nginx never forwards it), Bearer BUILD_TOKEN
   db/
     index.ts          openDb(path): pragmas (WAL, NORMAL sync, FKs), then migrations
     schema/<area>/<table>.sql.ts   areas: content (+ index.ts per area); _columns.ts: timestamps, sort
@@ -21,14 +22,17 @@ src/
     errors.ts         AppError, errorHandler
     utils/            ok / fail
     services/<area>-services/   all DB access; content: contentService (in-memory snapshot), seedService
-  types/              shapes of JSON columns (Link, CoverKind, PhoneShot…), shared with the site
+    builder/          the site build: snapshot → `astro build` (SITE_SRC) → precompress → releases/<UTC> → `current`
+                      → IndexNow; one at a time, a request mid-build gets one follow-up; queue() debounces edits
+  types/              shapes of JSON columns (Link, CoverKind, PhoneShot…); snapshot.ts: the snapshot types the
+                      site imports (`@hishivam/api/types/snapshot`)
 ```
 
 ## Rules
 
 - **Reads come from memory.** `contentService` loads every content row at boot and keeps the published snapshot plus
   its serialized body and ETag. A write goes to SQLite, then `contentService.reload()`. Never query SQLite on a read
-  path. One API instance is assumed.
+  path. One API instance is assumed. Once admin writes exist, a write ends with `builder.queue(reason)`.
 - **Schema**: `snakeCase.table("name", (s) => ({ ... }))`, arrays and objects as `s.text({ mode: "json" }).$type<T>()`,
   enums as `const` arrays in `types/` + `s.text({ enum })`, every table spreads `timestamps()`. Export `Insert*` /
   `Select*`. Then `bun run --cwd apps/api db:generate` (drizzle-kit + `migrations.gen.ts`) and commit both; migrations
@@ -44,11 +48,19 @@ src/
 | `GET /health` | liveness (deploy health check) |
 | `GET /api/v1/public/snapshot` | everything the site renders (published only), ETag / 304 |
 | `GET /api/v1/public/profile`, `/projects`, `/projects/:slug` | pieces of the same snapshot |
+| `POST /internal/build?wait=1&reason=…` | build the site from memory; `wait=1` answers when live (422 + log on failure) |
+| `POST /internal/reload?wait=1` | re-read SQLite into memory (after an edit outside the API), then build |
+| `GET /internal/builds` | the last 20 builds with their log tails |
 
 ## Prod
 
 systemd `hishivam-api` (`deploy/hishivam-api.service`, user `hishivam`), releases in `/opt/hishivam-api/releases`
 with a `current` symlink, database `/var/lib/hishivam/hishivam.db`, env `/etc/hishivam/env`. nginx proxies
 `hishivam.com/api/` to it. `bun run deploy:api` (or CI) builds `server.js`, backs up the DB, ships, health-checks and
-rolls back on failure. Hourly backup to R2 (`r2:hishivam-backups/hishivam-api`, 7 days) by
+rolls back on failure. The builder writes `/var/www/hishivam.com` (nginx's root) from the site source
+`/opt/hishivam-site/current/apps/site`, which `bun run deploy` ships. Until the admin exists, edit content on the server
+as the service user (`runuser -u hishivam -- sqlite3 /var/lib/hishivam/hishivam.db`: as root, new WAL files would be
+root's), then:
+`ssh root@hishivam '. /etc/hishivam/env; curl -sS -X POST -H "Authorization: Bearer $BUILD_TOKEN" "http://127.0.0.1:4380/internal/reload?wait=1"'`.
+Hourly backup to R2 (`r2:hishivam-backups/hishivam-api`, 7 days) by
 `/usr/local/sbin/hishivam-sqlite-backup` (`deploy/hishivam-sqlite-backup.sh`). Logs: `bun run api:logs`.

@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
-# Build hishivam.com and ship it to the server as an atomic release.
-#   bun run deploy                 build, precompress, upload, switch, ping IndexNow
+# Ship hishivam.com's source to the server; hishivam-api builds it there and swaps it live.
+#   bun run deploy                 upload the site source, install, switch, then have the API build it (waits)
 #   bun run deploy -- --nginx      install deploy/nginx/* on the server and reload nginx
-#   bun run deploy -- --rollback   point `current` at the release deployed before it (repeat to go further back)
+#   bun run deploy -- --rollback   point the web root's `current` at the release before it (repeat to go further back)
+# Content comes from the API's snapshot, so a content edit needs no deploy: the API rebuilds on its own.
+# The build (astro build → precompress → /var/www/hishivam.com/releases/<UTC> → `current` → IndexNow) is
+# apps/api/src/lib/builder. A failed build leaves the live site alone and puts the previous source back.
 # Releases are named in UTC and ordered by age (mtime), never by name: CI runs in UTC, the laptop in IST.
 # DEPLOY_HOST overrides the target (default root@hishivam over Tailscale; root@hishivam-direct without it).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-DIST=apps/site/dist
 
 HOST=${DEPLOY_HOST:-root@hishivam}
 BASE=/var/www/hishivam.com
-KEEP=5
-SITE=https://hishivam.com
-INDEXNOW_KEY=0db4a62bf776d533333b06c3591ecb45
+SRC=/opt/hishivam-site
+KEEP_SRC=3
+PORT=4380 # PORTS.api in packages/config/app.ts
 
 case ${1:-} in
   --nginx)
@@ -29,29 +31,39 @@ case ${1:-} in
     exit ;;
 esac
 
-bun run --cwd apps/site build
-
-# Precompress text assets once, at max levels; nginx serves .zst/.br/.gz via *_static.
-echo "› precompressing"
-find "$DIST" -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.mjs' -o -name '*.json' \
-  -o -name '*.xml' -o -name '*.svg' -o -name '*.txt' -o -name '*.webmanifest' \) -size +256c -print0 |
-  xargs -0 -P 8 -I{} sh -c 'gzip -9 -k -n -f "$1" && brotli -q 11 -k -f "$1" && zstd -19 -q -k -f "$1"' _ {}
-
+# What `bun install` and `astro build` need: the workspace manifests, the site, and the API seed (dev fallback).
 REL=$(date -u +%Y%m%d-%H%M%S)
-echo "› uploading release $REL to $HOST"
+echo "› uploading site source $REL to $HOST"
 TAR_FLAGS=(); [[ $(uname) == Darwin ]] && TAR_FLAGS=(--no-mac-metadata --no-xattrs)
-COPYFILE_DISABLE=1 tar "${TAR_FLAGS[@]}" -C "$DIST" -czf - . |
+git ls-files -z -- package.json bun.lock packages apps/site apps/api/package.json apps/api/src/db/seed/content.json |
+  COPYFILE_DISABLE=1 tar "${TAR_FLAGS[@]}" --null -T - -czf - |
   ssh "$HOST" "set -e
-    mkdir -p $BASE/releases/$REL && tar -C $BASE/releases/$REL -xzf - --no-same-owner
-    chmod -R u=rwX,go=rX $BASE/releases/$REL
-    touch $BASE/releases/$REL   # mtime = deploy time (tar restored the build's)
-    cd $BASE && ln -sfn releases/$REL current.tmp && mv -T current.tmp current
-    live=\$(readlink current); ls -1dt releases/* | grep -vxF \"\$live\" | tail -n +$KEEP | xargs -r rm -rf
-    echo \"✔ live: \$(readlink current)\""
+    install -d -o hishivam -g hishivam -m 755 $SRC $SRC/releases $SRC/releases/$REL
+    tar -C $SRC/releases/$REL -xzf - --no-same-owner && chown -R hishivam:hishivam $SRC/releases/$REL"
 
-# Tell Bing / Yandex / Seznam / Naver (IndexNow) about every URL in the sitemap.
-urls=$(grep -o '<loc>[^<]*' "$DIST"/sitemap-0.xml | sed 's/<loc>//' | jq -R . | jq -sc .)
-code=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
-  -H 'Content-Type: application/json; charset=utf-8' \
-  -d "{\"host\":\"hishivam.com\",\"key\":\"$INDEXNOW_KEY\",\"keyLocation\":\"$SITE/$INDEXNOW_KEY.txt\",\"urlList\":$urls}")
-echo "› IndexNow: HTTP $code"
+# shellcheck disable=SC2087 # local values expand on purpose; remote ones are escaped (\$)
+ssh "$HOST" bash <<REMOTE
+  set -e
+  cd $SRC
+  echo "› bun install"
+  install -d -o hishivam -g hishivam /var/cache/hishivam
+  runuser -u hishivam -- env HOME=/var/cache/hishivam BUN_INSTALL_CACHE_DIR=/var/cache/hishivam/bun-install \\
+    sh -c 'cd releases/$REL && /usr/local/bin/bun install --frozen-lockfile --silent'
+  prev=\$(readlink current || true)
+  ln -sfn releases/$REL current.tmp && mv -T current.tmp current
+
+  echo "› building on the server (hishivam-api)"
+  . /etc/hishivam/env
+  code=\$(curl -sS -o /tmp/hishivam-build.json -w '%{http_code}' --max-time 600 -X POST \\
+    -H "Authorization: Bearer \$BUILD_TOKEN" "http://127.0.0.1:$PORT/internal/build?wait=1&reason=deploy%20$REL" || echo 000)
+  if [ "\$code" != 200 ]; then
+    echo "✗ build failed (HTTP \$code)"
+    jq -r '.message, (.data.log // [] | .[] | "  " + .)' /tmp/hishivam-build.json 2>/dev/null || cat /tmp/hishivam-build.json
+    if [ -n "\$prev" ]; then ln -sfn "\$prev" current.tmp && mv -T current.tmp current; echo "source → \$prev"; fi
+    rm -rf releases/$REL
+    exit 1
+  fi
+  jq -r '.data | "✔ live: $BASE/releases/\(.id) (\(.ms) ms)", (.log[] | select(startswith("›")))' /tmp/hishivam-build.json
+
+  live=\$(readlink current); ls -1dt releases/* | grep -vxF "\$live" | tail -n +$KEEP_SRC | xargs -r rm -rf
+REMOTE

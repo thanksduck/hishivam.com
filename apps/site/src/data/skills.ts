@@ -1,27 +1,7 @@
-export type SkillGroup = { title: string; cmd: string; items: string[] };
+import { content } from "./content";
 
-export const skillGroups: SkillGroup[] = [
-  {
-    title: "Backend",
-    cmd: "api",
-    items: ["Bun", "Elysia", "TypeScript", "Node.js", "REST API", "WebSockets"],
-  },
-  {
-    title: "Data",
-    cmd: "db",
-    items: ["PostgreSQL", "SQLite", "Drizzle ORM", "MongoDB"],
-  },
-  {
-    title: "Apps",
-    cmd: "app",
-    items: ["React 19", "TanStack", "Expo", "React Native", "Astro"],
-  },
-  { title: "AI", cmd: "ai", items: ["LLM APIs", "RAG", "AI agents"] },
-  {
-    title: "Infra",
-    cmd: "ops",
-    items: ["Linux", "nginx", "Docker", "GitHub Actions", "Tailscale"],
-  },
-];
+export type { SkillGroup } from "./content";
 
+/** Stack groups and the tag sphere: edited in hishivam-api (see ./content.ts). */
+export const skillGroups = content.skillGroups;
 export const allSkills = skillGroups.flatMap((g) => g.items);

@@ -1,7 +1,9 @@
 # /etc/systemd/system/hishivam-api.service on hishivam, installed by scripts/deploy-api.sh.
 # Releases live in /opt/hishivam-api/releases/<UTC timestamp>/server.js; `current` is swapped atomically.
 # The SQLite database is /var/lib/hishivam/hishivam.db (StateDirectory, owned by the hishivam user);
-# migrations are inside server.js and run at start. Env: /etc/hishivam/env (root, 600, read by systemd).
+# migrations are inside server.js and run at start. Env: /etc/hishivam/env (root, 600, read by systemd):
+# PORT, BUILD_TOKEN. The builder runs `astro build` from /opt/hishivam-site/current/apps/site (shipped by
+# scripts/deploy.sh) into /var/www/hishivam.com/releases and swaps `current` there, so both are writable.
 # Logs: journalctl -u hishivam-api.
 [Unit]
 Description=hishivam-api (Bun)
@@ -18,6 +20,10 @@ Environment=NODE_ENV=production
 Environment=DB_PATH=/var/lib/hishivam/hishivam.db
 StateDirectory=hishivam
 StateDirectoryMode=0750
+# Bun / Vite / sharp caches of the site build (the user has no home).
+CacheDirectory=hishivam
+Environment=HOME=/var/cache/hishivam
+Environment=XDG_CACHE_HOME=/var/cache/hishivam
 WorkingDirectory=/opt/hishivam-api/current
 ExecStart=/usr/local/bin/bun run server.js
 Restart=always
@@ -43,8 +49,10 @@ LockPersonality=yes
 CapabilityBoundingSet=
 AmbientCapabilities=
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
-# Only the database directory is writable (StateDirectory above).
-MemoryMax=512M
+# Writable: the database (StateDirectory), the cache, the site source (.astro/, Vite cache) and the web root.
+ReadWritePaths=-/opt/hishivam-site -/var/www/hishivam.com
+# The API itself stays small; the headroom is for `astro build` (a child, same cgroup).
+MemoryMax=2G
 
 [Install]
 WantedBy=multi-user.target

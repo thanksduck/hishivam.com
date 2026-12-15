@@ -99,3 +99,12 @@ describe("GET /public/projects/:slug", () => {
     expect((await get("/public/projects/NOT_valid!")).status).toBe(422);
   });
 });
+
+describe("/internal", () => {
+  test("lives outside /api, which is all nginx forwards", async () => {
+    const at = (path: string) =>
+      app.handle(new Request(`http://localhost${path}`));
+    expect((await at("/internal/builds")).status).toBe(200);
+    expect((await at("/api/v1/internal/builds")).status).toBe(404);
+  });
+});

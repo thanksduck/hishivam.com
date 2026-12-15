@@ -2,7 +2,8 @@
 # Ship hishivam-api (apps/api) to the hishivam server as an atomic release.
 #   bun run deploy:api                  build server.js, back up the DB, upload, switch, restart, health check
 #   bun run deploy:api -- --rollback    point `current` at the release before it and restart
-# First run also creates the `hishivam` user, /etc/hishivam/env, the systemd unit and the hourly R2 backup.
+# First run also creates the `hishivam` user, /etc/hishivam/env (PORT, BUILD_TOKEN), the systemd unit, the
+# hourly R2 backup and the builder's dirs (/opt/hishivam-site, /var/www/hishivam.com owned by hishivam).
 # An unhealthy release is rolled back automatically. DEPLOY_HOST overrides the target like deploy.sh.
 # shellcheck disable=SC2087 # heredocs expand local values on purpose; remote ones are escaped (\$)
 set -euo pipefail
@@ -53,6 +54,13 @@ ssh "$HOST" bash <<REMOTE
     printf 'PORT=$PORT\n' > /etc/hishivam/env && chmod 600 /etc/hishivam/env
     echo "created /etc/hishivam/env"
   fi
+  # The builder: a token for /internal/build (scripts/deploy.sh), and the dirs it writes as hishivam.
+  if ! grep -q '^BUILD_TOKEN=' /etc/hishivam/env; then
+    printf 'BUILD_TOKEN=%s\n' "\$(tr -dc a-f0-9 </dev/urandom | head -c 64)" >> /etc/hishivam/env
+    echo "added BUILD_TOKEN to /etc/hishivam/env"
+  fi
+  install -d -o hishivam -g hishivam -m 755 /opt/hishivam-site /opt/hishivam-site/releases /var/www/hishivam.com/releases
+  chown -R hishivam:hishivam /var/www/hishivam.com
   install -m 750 /tmp/hishivam-sqlite-backup /usr/local/sbin/hishivam-sqlite-backup && rm /tmp/hishivam-sqlite-backup
   cron='17 * * * * /usr/local/sbin/hishivam-sqlite-backup >> /root/backup/hishivam-api.log 2>&1'
   (crontab -l 2>/dev/null | grep -vF hishivam-sqlite-backup; echo "\$cron") | crontab -

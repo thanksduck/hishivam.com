@@ -2,21 +2,30 @@
 
 Root `CLAUDE.md` rules apply. `bun run dev` from the root serves it on :4322; output is `dist/`.
 
-## Editing content
+## Content
 
-All content lives in `src/data/` (it moves to hishivam-api in phase 3):
-- `profile.ts`: name, roles (hero typer), bio, facts, socials (direct profile URLs, they feed JSON-LD `sameAs`), email
-- `projects.ts`: projects + case-study pages (`/projects/[slug]/`). `featured: true` puts a project in the sticky
-  stack, the rest go in the "More work" grid. `image` is a file in `src/assets/projects/`, or `cover` for an
-  animated SVG (`mail`, `link`, `traffic`, `blog`, `api`). `phone` adds a phone screenshot beside the case study.
+The content lives in **hishivam-api** (`apps/api`), not here. `src/data/content.ts` loads the API's snapshot once per
+build (`CONTENT_FILE` from the server's builder, or `CONTENT_URL`, else the local API if `bun run dev:api` is up, else
+the API's seed), and `profile.ts`, `projects.ts`, `experience.ts`, `skills.ts` re-export its pieces with the
+helpers (`screenshot()`, `featured`, `allSkills`). Types come from `@hishivam/api/types/snapshot`.
+
+- Content is only read at build time, in `.astro` frontmatter and endpoints. Never import `@/data/*` from client
+  code (`lib/`, islands): it would bundle the loader. Hand values to the browser in data attributes
+  (`data-roles` on the hero typer).
+- Projects: `featured` puts a project in the sticky stack, the rest go in the "More work" grid. `image` is a file in
+  `src/assets/projects/` (images stay in git until media uploads arrive with the admin), or `cover` for an animated SVG
+  (`mail`, `link`, `traffic`, `blog`, `api`). `phone` adds a phone screenshot beside the case study.
   `appCategory` marks an app with a store listing: its page gets `SoftwareApplication` JSON-LD tied to `#person`.
   `role` says what Shivam did; a role starting with "Founder" makes him `author`, anything else `contributor`.
   Renaming a slug needs a 301 in `deploy/nginx/hishivam.com.conf`.
-- `experience.ts`, `skills.ts`: the git-log timeline, and the stack groups + tag sphere
+- Socials are direct profile URLs: they feed JSON-LD `sameAs`.
+
+Production builds run on the server (`apps/api/src/lib/builder`, under Bun: `bun --bun run build`); code reaches
+it through `bun run deploy` (see docs/ci-cd.md).
 
 SEO wiring: `layouts/Base.astro` builds the `WebSite` / `Person` / `ProfilePage` / `BreadcrumbList` graph; pages
 add nodes with the `ld` prop. `pages/llms.txt.ts` renders `/llms.txt` from the same data. The brand name and
-aliases (`siteName`, `aliases` in `profile.ts`) feed `<title>`, `og:site_name` and the JSON-LD. The social card
+aliases (`siteName`, `aliases` on the profile) feed `<title>`, `og:site_name` and the JSON-LD. The social card
 is `public/og.png`, drawn by `scripts/og.mjs` (`bun run og` from the root).
 
 ## Animation map (`src/lib/fx/`)

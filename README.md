@@ -9,7 +9,7 @@ Everything behind **hishivam.com**, Shivam Shukla's site, in one Bun workspace.
 | `apps/admin` | admin.hishivam.com: Vite + React 19 + TanStack, Telegram login (phase 4) |
 | `packages/config` | domains, ports, brand (`@hishivam/config/app`), shared tsconfig |
 | `deploy/` | nginx vhosts, the `hishivam-api` systemd unit and its SQLite → R2 backup, installed on the server |
-| `scripts/` | `deploy.sh` (site: build, precompress, atomic release, IndexNow), `deploy-api.sh` (API release + rollback) |
+| `scripts/` | `deploy.sh` (site source → server, where hishivam-api builds it), `deploy-api.sh` (API release + rollback) |
 | `docs/` | [roadmap](docs/roadmap.md), [SEO playbook](docs/seo-playbook.md), [CI/CD](docs/ci-cd.md) |
 
 ```bash
@@ -20,19 +20,21 @@ bun run test     # API tests (in-memory SQLite)
 bun run build    # every workspace; the site lands in apps/site/dist
 bun run check    # Biome over the whole repo
 bun run og       # regenerate apps/site/public/og.png
-bun run deploy   # site: build + precompress + atomic release on the hishivam server + IndexNow ping
+bun run deploy   # site: ship the source; hishivam-api builds it on the server and swaps it live
 bun run deploy:api  # API: build server.js, back up the DB, release, health check (auto rollback)
 ```
 
-Editing the site's content and its animation map: [apps/site/CLAUDE.md](apps/site/CLAUDE.md).
+The site's content lives in hishivam-api ([apps/api/CLAUDE.md](apps/api/CLAUDE.md)); the site and its animation
+map: [apps/site/CLAUDE.md](apps/site/CLAUDE.md).
 
 ## Deploy
 
 Self-hosted on the `hishivam` server (Debian 13, nginx mainline, HTTP/2 + HTTP/3, Let's Encrypt ECDSA cert).
-`scripts/deploy.sh` builds the site, precompresses every text file (`.gz` / `.br` / `.zst`), uploads it to
-`/var/www/hishivam.com/releases/<timestamp>`, swaps the `current` symlink atomically (keeps 5 releases),
-and pings IndexNow (Bing, Yandex…) with every sitemap URL. Push to `main` runs the same script from CI
-([docs/ci-cd.md](docs/ci-cd.md)).
+The site is built on the server by hishivam-api (`apps/api/src/lib/builder`): from the content snapshot in
+memory it runs `astro build`, precompresses every text file (`.gz` / `.br` / `.zst`), writes
+`/var/www/hishivam.com/releases/<timestamp>`, swaps the `current` symlink atomically (keeps 5 releases), and pings
+IndexNow (Bing, Yandex…) with every sitemap URL. It runs on every content change and when `scripts/deploy.sh`
+ships new site code. Push to `main` runs the same scripts from CI ([docs/ci-cd.md](docs/ci-cd.md)).
 
 ```bash
 bun run deploy                 # ship

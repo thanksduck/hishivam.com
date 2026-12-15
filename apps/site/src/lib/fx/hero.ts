@@ -114,8 +114,10 @@ export function heroRepel() {
 }
 
 /** Terminal-style role line: types, pauses, deletes, next. */
-export function roleTyper(roles: readonly string[]) {
+/** Types the roles from the element's `data-roles` (JSON, rendered by Hero.astro) in a loop. */
+export function roleTyper() {
   const el = $("[data-role-typer]");
+  const roles: string[] = JSON.parse(el?.dataset.roles ?? "[]");
   if (!el || roles.length < 2) return;
   const seg = (role: string, from: number, to: number) => {
     const s = { n: from };

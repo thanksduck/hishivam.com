@@ -9,7 +9,10 @@
 `apps/site/`, `scripts/deploy.sh` → site; `deploy/nginx/` → nginx; root `package.json`, `bun.lock`, `packages/` or the
 workflow itself → all three) → `deploy`, which joins the tailnet as an ephemeral `tag:ci` node, SSHes to `hishivam` as
 root (Tailscale SSH, no key stored), and runs the same scripts used locally, in order: `deploy-api.sh`, `deploy.sh
---nginx`, `deploy.sh`. Then a smoke test checks `https://hishivam.com/` (and the API snapshot when the API shipped)
+--nginx`, `deploy.sh`. `deploy.sh` ships the site's source, not a build: it installs it on the server, then asks
+hishivam-api to build it (`POST /internal/build?wait=1`, token from `/etc/hishivam/env`) and waits; a failed build
+leaves the live site as it was and puts the previous source back. Content edits never go through CI: the API
+rebuilds on its own. Then a smoke test checks `https://hishivam.com/` (and the API snapshot when the API shipped)
 returns 200. Deploys never overlap (`concurrency: deploy-production`).
 
 ## Where secrets live

@@ -1,5 +1,6 @@
 import Elysia from "elysia";
 import { mainController } from "./controllers";
+import { internalController } from "./controllers/internal-controller";
 import type { DB } from "./db";
 import { errorHandler } from "./lib/errors";
 import { contentService, seedService } from "./lib/services";
@@ -12,6 +13,7 @@ export async function createApp(db: DB) {
   return new Elysia({ name: "hishivam_api" })
     .use(errorHandler)
     .use(mainController)
+    .use(internalController)
     .get("/health", () => ({ status: "ok" }));
 }
 

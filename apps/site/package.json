@@ -19,7 +19,8 @@
     "motion": "^14.0.0",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "@hishivam/api": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "catalog:",

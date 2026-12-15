@@ -49,7 +49,7 @@ src/
 ```
 
 - `GET /v1/snapshot` returns the whole published dataset in one response (it is small). The site build
-  calls it once; in dev without the API it falls back to `apps/api/seed/` (today's `apps/site/src/data`).
+  calls it once; in dev without the API it falls back to the API's seed (`apps/api/src/db/seed/content.json`).
 - Served at `hishivam.com/api/` and `admin.hishivam.com/api/` by nginx → `127.0.0.1:<port>` (same origin,
   http-only cookie for admin). systemd `hishivam-api`, releases in `/opt/hishivam/releases`, watched by
   hishivam-bot.
@@ -85,8 +85,8 @@ src/
 | --- | --- | --- |
 | 0 | Content + crawler fixes on the current site | done in this commit: see below |
 | 1 | Move the site to `apps/site`, add `packages/config`, workspace catalog, CI paths | done 2026-12-16 |
-| 2 | hishivam-api: schema, RAM store, seed from `apps/site/src/data`, `GET /v1/snapshot`, systemd + nginx `/api` | built 2026-12-16 |
-| 3 | Site builds from the snapshot; builder on the server; CI deploys code then triggers a server build | content no longer in git |
+| 2 | hishivam-api: schema, RAM store, seed from `apps/site/src/data`, `GET /v1/snapshot`, systemd + nginx `/api` | done 2026-12-16 |
+| 3 | Site builds from the snapshot; builder on the server; CI deploys code then triggers a server build | built 2026-12-16 |
 | 4 | Admin: Telegram login, CRUD, build panel | admin.hishivam.com |
 | 5 | Blog + scheduler + feeds + OG images | first scheduled posts |
 | 6 | SEO lab: beacons, Search Console import, keyword tracker | measurable ranking work |

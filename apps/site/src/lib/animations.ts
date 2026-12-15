@@ -1,5 +1,4 @@
 import Lenis from "lenis";
-import { profile } from "@/data/profile";
 import { mobileMenu, navChrome, scrambleHover, themeToggle } from "./fx/chrome";
 import {
   $,
@@ -81,7 +80,7 @@ export function initPage() {
     const canvas = $<HTMLCanvasElement>("[data-hero-canvas]");
     if (canvas) heroNetwork(canvas);
     heroRepel();
-    roleTyper(profile.roles);
+    roleTyper();
     heroScrollOut();
 
     navChrome();

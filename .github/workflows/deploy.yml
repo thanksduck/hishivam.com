@@ -1,7 +1,8 @@
 name: Deploy
 
 # Push to main → CI → ship what changed to the hishivam server (Tailscale SSH, ephemeral tag:ci node):
-# hishivam-api first, then the nginx config, then the static site.
+# hishivam-api first, then the nginx config, then the site's source, which hishivam-api builds on the server
+# from its content snapshot (scripts/deploy.sh waits for that build).
 # The only GitHub secret is PROTON_PASS_TOKEN (environment production); the Tailscale OAuth client
 # comes from Proton Pass vault CI. See docs/ci-cd.md.
 
@@ -84,8 +85,6 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - run: bun install --frozen-lockfile
-      - name: Compression tools
-        run: sudo apt-get install -y -qq brotli zstd >/dev/null
 
       - name: Load Tailscale client (Proton Pass)
         id: ts
@@ -114,7 +113,7 @@ jobs:
       - name: nginx config
         if: needs.changes.outputs.nginx == 'true'
         run: bash scripts/deploy.sh --nginx
-      - name: Site
+      - name: Site (source → build on the server)
         if: needs.changes.outputs.site == 'true'
         run: bash scripts/deploy.sh
       - name: Smoke test

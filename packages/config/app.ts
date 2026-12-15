@@ -8,3 +8,6 @@ export const ADMIN_URL = `https://${ADMIN_DOMAIN}`;
 
 /** Local dev ports; nginx proxies /api to API_PORT in production. */
 export const PORTS = { site: 4322, api: 4380, admin: 4369 } as const;
+
+/** IndexNow key; the site serves it as /<key>.txt (apps/site/public). Pinged after every site build. */
+export const INDEXNOW_KEY = "0db4a62bf776d533333b06c3591ecb45";
