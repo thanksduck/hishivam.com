@@ -1,7 +1,12 @@
-# hishivam.com
+# hishivam
 
-Astro static portfolio, self-hosted on the `hishivam` server (nginx, HTTP/2 + HTTP/3). See README.md.
+Bun workspace for hishivam.com, self-hosted on the `hishivam` server (nginx, HTTP/2 + HTTP/3). See README.md;
+the plan is docs/roadmap.md. Each app has its own `CLAUDE.md`: read it before working there.
 
-- Use bun (`bun run dev`, `bun run build`, `bun run check`), never npm.
+- Use bun (`bun run dev`, `bun run build`, `bun run check`), never npm. Shared versions go in the root
+  `workspaces.catalog` and are referenced as `"catalog:"`.
+- `apps/site` (Astro, static), `apps/api` and `apps/admin` arrive in phases 2 and 4; `packages/config` holds
+  domains and ports (`@hishivam/config/app`): never hard-code `hishivam.com` or a port elsewhere.
 - Push to `main` deploys via GitHub Actions + Proton Pass + Tailscale: see docs/ci-cd.md.
 - Keep internal links trailing-slashed (`/projects/foo/`), matching canonicals and the sitemap.
+- SEO rules (entity id `https://hishivam.com/#person`, real text in headings, one URL per page): docs/seo-playbook.md.

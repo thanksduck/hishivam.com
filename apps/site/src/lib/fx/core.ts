@@ -102,8 +102,11 @@ export function splitChars() {
     const name = el.dataset.split;
     const extra = el.dataset.splitClass ?? "";
     const text = el.textContent?.trim() ?? "";
-    el.setAttribute("aria-label", text);
-    el.textContent = "";
+    // aria-label is ignored on a plain span, so screen readers get a hidden copy of the words.
+    const label = document.createElement("span");
+    label.className = "sr-only";
+    label.textContent = text;
+    el.replaceChildren(label);
     for (const c of text) {
       const span = document.createElement("span");
       span.className = `${name}-char ${extra}`.trim();

@@ -1,19 +1,20 @@
-// @ts-check
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
+import { PORTS, SITE_URL } from "@hishivam/config/app";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
 // Plain static build (dist/), served by nginx on the hishivam.com server.
 // See deploy/ for the nginx vhost and scripts/deploy.sh for the release flow.
 export default defineConfig({
-  site: "https://hishivam.com",
+  site: SITE_URL,
   output: "static",
   // /projects/foo/ → dist/projects/foo/index.html; nginx 301s the slash-less form,
   // so every page has exactly one URL and it matches the canonical tag.
   trailingSlash: "always",
   build: { format: "directory", inlineStylesheets: "auto" },
   compressHTML: true,
+  server: { port: PORTS.site, host: true },
   integrations: [
     react(),
     sitemap({
@@ -21,7 +22,7 @@ export default defineConfig({
       changefreq: "weekly",
       serialize: (item) => ({
         ...item,
-        priority: item.url === "https://hishivam.com/" ? 1.0 : 0.8,
+        priority: item.url === `${SITE_URL}/` ? 1.0 : 0.8,
       }),
     }),
   ],

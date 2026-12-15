@@ -8,9 +8,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "src/**"
-      - "public/**"
-      - "astro.config.mjs"
+      - "apps/site/**"
+      - "packages/**"
       - "package.json"
       - "bun.lock"
       - "deploy/nginx/**"

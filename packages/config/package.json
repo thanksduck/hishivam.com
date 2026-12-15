@@ -1,0 +1,11 @@
+{
+  "name": "@hishivam/config",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./app": "./app.ts"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

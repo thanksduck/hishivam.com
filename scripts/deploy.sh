@@ -7,6 +7,7 @@
 # DEPLOY_HOST overrides the target (default root@hishivam over Tailscale; root@hishivam-direct without it).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+DIST=apps/site/dist
 
 HOST=${DEPLOY_HOST:-root@hishivam}
 BASE=/var/www/hishivam.com
@@ -28,28 +29,28 @@ case ${1:-} in
     exit ;;
 esac
 
-bun run build
+bun run --cwd apps/site build
 
 # Precompress text assets once, at max levels; nginx serves .zst/.br/.gz via *_static.
 echo "› precompressing"
-find dist -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.mjs' -o -name '*.json' \
+find "$DIST" -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.mjs' -o -name '*.json' \
   -o -name '*.xml' -o -name '*.svg' -o -name '*.txt' -o -name '*.webmanifest' \) -size +256c -print0 |
   xargs -0 -P 8 -I{} sh -c 'gzip -9 -k -n -f "$1" && brotli -q 11 -k -f "$1" && zstd -19 -q -k -f "$1"' _ {}
 
 REL=$(date -u +%Y%m%d-%H%M%S)
 echo "› uploading release $REL to $HOST"
 TAR_FLAGS=(); [[ $(uname) == Darwin ]] && TAR_FLAGS=(--no-mac-metadata --no-xattrs)
-COPYFILE_DISABLE=1 tar "${TAR_FLAGS[@]}" -C dist -czf - . |
+COPYFILE_DISABLE=1 tar "${TAR_FLAGS[@]}" -C "$DIST" -czf - . |
   ssh "$HOST" "set -e
     mkdir -p $BASE/releases/$REL && tar -C $BASE/releases/$REL -xzf - --no-same-owner
     chmod -R u=rwX,go=rX $BASE/releases/$REL
-    touch $BASE/releases/$REL   # mtime = deploy time (tar restored dist/'s)
+    touch $BASE/releases/$REL   # mtime = deploy time (tar restored the build's)
     cd $BASE && ln -sfn releases/$REL current.tmp && mv -T current.tmp current
     live=\$(readlink current); ls -1dt releases/* | grep -vxF \"\$live\" | tail -n +$KEEP | xargs -r rm -rf
     echo \"✔ live: \$(readlink current)\""
 
 # Tell Bing / Yandex / Seznam / Naver (IndexNow) about every URL in the sitemap.
-urls=$(grep -o '<loc>[^<]*' dist/sitemap-0.xml | sed 's/<loc>//' | jq -R . | jq -sc .)
+urls=$(grep -o '<loc>[^<]*' "$DIST"/sitemap-0.xml | sed 's/<loc>//' | jq -R . | jq -sc .)
 code=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
   -H 'Content-Type: application/json; charset=utf-8' \
   -d "{\"host\":\"hishivam.com\",\"key\":\"$INDEXNOW_KEY\",\"keyLocation\":\"$SITE/$INDEXNOW_KEY.txt\",\"urlList\":$urls}")

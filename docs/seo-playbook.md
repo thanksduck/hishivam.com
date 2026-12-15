@@ -69,7 +69,7 @@ On your **own product** (SpentOwl):
 ```
 
 The `"@id": "https://hishivam.com/#person"` is the key. It is the **same id** hishivam.com uses for you
-(see `src/layouts/Base.astro`), so Google can join the two graphs: the Person on spentowl.com *is* the
+(see `apps/site/src/layouts/Base.astro`), so Google can join the two graphs: the Person on spentowl.com *is* the
 Person on hishivam.com. Keep the Person node short on other sites; the full one lives on hishivam.com.
 
 On a **client project** (MyAstaLife, Wellvibe, Nature4Ever), the client is the publisher. Ask for:
