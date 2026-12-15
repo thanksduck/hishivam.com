@@ -1,0 +1,27 @@
+{
+  "name": "@hishivam/api",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "dev": "bun run --watch src/index.ts",
+    "build": "bun build --minify-whitespace --minify-syntax --target bun --outfile server.js ./src/index.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate && bun src/db/scripts/bundle-migrations.ts",
+    "db:seed": "bun run src/db/scripts/seed.ts"
+  },
+  "dependencies": {
+    "@hishivam/config": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "elysia": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "drizzle-kit": "catalog:",
+    "typescript": "catalog:"
+  }
+}

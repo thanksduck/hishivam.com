@@ -85,7 +85,7 @@ src/
 | --- | --- | --- |
 | 0 | Content + crawler fixes on the current site | done in this commit: see below |
 | 1 | Move the site to `apps/site`, add `packages/config`, workspace catalog, CI paths | done 2026-12-16 |
-| 2 | hishivam-api: schema, RAM store, seed from `apps/site/src/data`, `GET /v1/snapshot`, systemd + nginx `/api` | API live, site still static |
+| 2 | hishivam-api: schema, RAM store, seed from `apps/site/src/data`, `GET /v1/snapshot`, systemd + nginx `/api` | built 2026-12-16 |
 | 3 | Site builds from the snapshot; builder on the server; CI deploys code then triggers a server build | content no longer in git |
 | 4 | Admin: Telegram login, CRUD, build panel | admin.hishivam.com |
 | 5 | Blog + scheduler + feeds + OG images | first scheduled posts |

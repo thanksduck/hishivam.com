@@ -1,6 +1,7 @@
 name: Deploy
 
-# Push to main → CI → ship the static site to the hishivam server (Tailscale SSH, ephemeral tag:ci node).
+# Push to main → CI → ship what changed to the hishivam server (Tailscale SSH, ephemeral tag:ci node):
+# hishivam-api first, then the nginx config, then the static site.
 # The only GitHub secret is PROTON_PASS_TOKEN (environment production); the Tailscale OAuth client
 # comes from Proton Pass vault CI. See docs/ci-cd.md.
 
@@ -9,18 +10,19 @@ on:
     branches: [main]
     paths:
       - "apps/site/**"
+      - "apps/api/**"
       - "packages/**"
       - "package.json"
       - "bun.lock"
-      - "deploy/nginx/**"
-      - "scripts/deploy.sh"
+      - "deploy/**"
+      - "scripts/deploy*.sh"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
     inputs:
       target:
         description: What to deploy
         type: choice
-        options: [site, nginx, both]
+        options: [site, api, nginx, all]
         default: site
 
 permissions:
@@ -34,6 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       site: ${{ steps.diff.outputs.site }}
+      api: ${{ steps.diff.outputs.api }}
       nginx: ${{ steps.diff.outputs.nginx }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,22 +50,26 @@ jobs:
           BEFORE: ${{ github.event.before }}
           SHA: ${{ github.sha }}
         run: |
+          all() { printf 'site=true\napi=true\nnginx=true\n' >>"$GITHUB_OUTPUT"; }
           if [[ $EVENT == workflow_dispatch ]]; then
-            [[ $TARGET == site || $TARGET == both ]] && echo site=true >>"$GITHUB_OUTPUT"
-            [[ $TARGET == nginx || $TARGET == both ]] && echo nginx=true >>"$GITHUB_OUTPUT"
+            if [[ $TARGET == all ]]; then all; else echo "$TARGET=true" >>"$GITHUB_OUTPUT"; fi
             exit 0
           fi
           if [[ -z $BEFORE || $BEFORE =~ ^0+$ ]] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            printf 'site=true\nnginx=true\n' >>"$GITHUB_OUTPUT"; exit 0
+            all; exit 0
           fi
           files=$(git diff --name-only "$BEFORE" "$SHA")
-          grep -qvE '^deploy/nginx/' <<<"$files" && echo site=true >>"$GITHUB_OUTPUT"
+          if grep -qE '^(\.github/workflows/deploy\.yml|package\.json|bun\.lock|packages/)' <<<"$files"; then
+            all; exit 0
+          fi
+          grep -qE '^(apps/site/|scripts/deploy\.sh)' <<<"$files" && echo site=true >>"$GITHUB_OUTPUT"
+          grep -qE '^(apps/api/|scripts/deploy-api\.sh|deploy/hishivam-)' <<<"$files" && echo api=true >>"$GITHUB_OUTPUT"
           grep -qE '^deploy/nginx/' <<<"$files" && echo nginx=true >>"$GITHUB_OUTPUT"
           true
 
   deploy:
     needs: [ci, changes]
-    if: needs.changes.outputs.site == 'true' || needs.changes.outputs.nginx == 'true'
+    if: needs.changes.outputs.site == 'true' || needs.changes.outputs.api == 'true' || needs.changes.outputs.nginx == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -101,6 +108,9 @@ jobs:
           printf 'Host hishivam\n  User root\n  StrictHostKeyChecking yes\n' >> ~/.ssh/config
           ssh hishivam true
 
+      - name: API
+        if: needs.changes.outputs.api == 'true'
+        run: bash scripts/deploy-api.sh
       - name: nginx config
         if: needs.changes.outputs.nginx == 'true'
         run: bash scripts/deploy.sh --nginx
@@ -108,6 +118,12 @@ jobs:
         if: needs.changes.outputs.site == 'true'
         run: bash scripts/deploy.sh
       - name: Smoke test
+        env:
+          API: ${{ needs.changes.outputs.api }}
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' https://hishivam.com/)
           echo "https://hishivam.com/ → $code"; [[ $code == 200 ]]
+          if [[ $API == true ]]; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://hishivam.com/api/v1/public/snapshot)
+            echo "https://hishivam.com/api/v1/public/snapshot → $code"; [[ $code == 200 ]]
+          fi

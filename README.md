@@ -5,20 +5,23 @@ Everything behind **hishivam.com**, Shivam Shukla's site, in one Bun workspace.
 | Path | What |
 | --- | --- |
 | `apps/site` | hishivam.com: Astro 7 static site (Tailwind v4, GSAP, Lenis) |
-| `apps/api` | hishivam-api: Elysia + Drizzle + SQLite held in memory (phase 2) |
+| `apps/api` | hishivam-api: Elysia + Drizzle + SQLite, every read served from memory ([CLAUDE.md](apps/api/CLAUDE.md)) |
 | `apps/admin` | admin.hishivam.com: Vite + React 19 + TanStack, Telegram login (phase 4) |
 | `packages/config` | domains, ports, brand (`@hishivam/config/app`), shared tsconfig |
-| `deploy/` | nginx vhosts (and later the systemd unit) installed on the server |
-| `scripts/` | `deploy.sh`: build, precompress, atomic release, IndexNow |
+| `deploy/` | nginx vhosts, the `hishivam-api` systemd unit and its SQLite → R2 backup, installed on the server |
+| `scripts/` | `deploy.sh` (site: build, precompress, atomic release, IndexNow), `deploy-api.sh` (API release + rollback) |
 | `docs/` | [roadmap](docs/roadmap.md), [SEO playbook](docs/seo-playbook.md), [CI/CD](docs/ci-cd.md) |
 
 ```bash
 bun install
 bun run dev      # the site, http://localhost:4322
+bun run dev:api  # the API, http://localhost:4380/api/v1/public/snapshot
+bun run test     # API tests (in-memory SQLite)
 bun run build    # every workspace; the site lands in apps/site/dist
 bun run check    # Biome over the whole repo
 bun run og       # regenerate apps/site/public/og.png
-bun run deploy   # build + precompress + atomic release on the hishivam server + IndexNow ping
+bun run deploy   # site: build + precompress + atomic release on the hishivam server + IndexNow ping
+bun run deploy:api  # API: build server.js, back up the DB, release, health check (auto rollback)
 ```
 
 Editing the site's content and its animation map: [apps/site/CLAUDE.md](apps/site/CLAUDE.md).

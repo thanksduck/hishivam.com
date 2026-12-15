@@ -13,6 +13,8 @@
       "!!**/node_modules",
       "!!**/dist",
       "!!**/.astro",
+      "!!**/drizzle",
+      "!**/migrations.gen.ts",
 
       "!!**/public"
     ]

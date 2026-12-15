@@ -1,0 +1,13 @@
+{
+  "extends": "../../packages/config/typescript/base.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    "resolveJsonModule": true,
+    "paths": {
+      "$": ["./src/index.ts"],
+      "$/*": ["./src/*"]
+    }
+  },
+  "include": ["."],
+  "exclude": ["node_modules", "drizzle", "server.js", "data"]
+}

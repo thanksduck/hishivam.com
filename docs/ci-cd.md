@@ -2,12 +2,14 @@
 
 | Workflow | When | Secrets |
 | --- | --- | --- |
-| `ci.yml` | pull requests, called by deploy, manual | none |
-| `deploy.yml` | push to `main` touching the site / nginx config, or manual (`site`, `nginx`, `both`) | `PROTON_PASS_TOKEN` (environment `production`) |
+| `ci.yml` (Biome, typecheck, tests, build) | pull requests, called by deploy, manual | none |
+| `deploy.yml` | push to `main` touching the site, the API, `deploy/` or shared packages, or manual (`site`, `api`, `nginx`, `all`) | `PROTON_PASS_TOKEN` (environment `production`) |
 
-`deploy.yml`: CI (Biome + build) → `changes` (git diff of the push: `deploy/nginx/**` → nginx, anything else → site)
-→ `deploy`, which joins the tailnet as an ephemeral `tag:ci` node, SSHes to `hishivam` as root (Tailscale SSH,
-no key stored), and runs the same `scripts/deploy.sh` used locally. Then a smoke test checks `https://hishivam.com/`
+`deploy.yml`: CI → `changes` (git diff of the push: `apps/api/`, `deploy/hishivam-*`, `scripts/deploy-api.sh` → api;
+`apps/site/`, `scripts/deploy.sh` → site; `deploy/nginx/` → nginx; root `package.json`, `bun.lock`, `packages/` or the
+workflow itself → all three) → `deploy`, which joins the tailnet as an ephemeral `tag:ci` node, SSHes to `hishivam` as
+root (Tailscale SSH, no key stored), and runs the same scripts used locally, in order: `deploy-api.sh`, `deploy.sh
+--nginx`, `deploy.sh`. Then a smoke test checks `https://hishivam.com/` (and the API snapshot when the API shipped)
 returns 200. Deploys never overlap (`concurrency: deploy-production`).
 
 ## Where secrets live
@@ -37,7 +39,7 @@ The repo is public, so its logs are too: never print a secret, `::add-mask::` an
 ```bash
 bun run deploy                  # from your Mac, same script
 bun run deploy -- --rollback    # previous release
-gh workflow run deploy.yml -f target=both
+gh workflow run deploy.yml -f target=all   # or site | api | nginx
 ```
 
 Token rotation (yearly): `bash ~/.claude/skills/cicd-proton-pass/scripts/pass-token.sh rotate`.

@@ -1,0 +1,50 @@
+# /etc/systemd/system/hishivam-api.service on hishivam, installed by scripts/deploy-api.sh.
+# Releases live in /opt/hishivam-api/releases/<UTC timestamp>/server.js; `current` is swapped atomically.
+# The SQLite database is /var/lib/hishivam/hishivam.db (StateDirectory, owned by the hishivam user);
+# migrations are inside server.js and run at start. Env: /etc/hishivam/env (root, 600, read by systemd).
+# Logs: journalctl -u hishivam-api.
+[Unit]
+Description=hishivam-api (Bun)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=hishivam
+Group=hishivam
+EnvironmentFile=/etc/hishivam/env
+Environment=NODE_ENV=production
+Environment=DB_PATH=/var/lib/hishivam/hishivam.db
+StateDirectory=hishivam
+StateDirectoryMode=0750
+WorkingDirectory=/opt/hishivam-api/current
+ExecStart=/usr/local/bin/bun run server.js
+Restart=always
+RestartSec=2
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Only the database directory is writable (StateDirectory above).
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target
