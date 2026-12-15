@@ -31,3 +31,22 @@ export const BUILD_TOKEN = process.env.BUILD_TOKEN || "";
 
 /** Ping IndexNow after a build. On in production only. */
 export const INDEXNOW = (process.env.INDEXNOW ?? (IS_PROD ? "1" : "0")) === "1";
+
+/** Telegram user ids allowed to sign in to the admin. The bot checks its own chat allow-list too. */
+export const ADMIN_TELEGRAM_IDS = new Set(
+  (process.env.ADMIN_TELEGRAM_IDS || "1729055751")
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map(Number),
+);
+
+/** Bearer token hishivam-bot uses for /internal/admin-login/* (in /etc/hishivam/env and /etc/hishivam-bot/env).
+ * Separate from BUILD_TOKEN. Unset in dev: open; unset in prod: closed. */
+export const ADMIN_LOGIN_TOKEN = process.env.ADMIN_LOGIN_TOKEN || "";
+
+/** Admin sessions: idle expiry (rolling, extended on every request) and a hard cap from sign-in. */
+export const SESSION_IDLE_DAYS = Number(process.env.SESSION_IDLE_DAYS || 7);
+export const SESSION_MAX_DAYS = Number(process.env.SESSION_MAX_DAYS || 30);
+
+/** How long a Telegram sign-in request stays open. */
+export const LOGIN_TTL_MIN = Number(process.env.LOGIN_TTL_MIN || 5);

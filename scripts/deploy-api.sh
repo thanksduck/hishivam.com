@@ -2,7 +2,7 @@
 # Ship hishivam-api (apps/api) to the hishivam server as an atomic release.
 #   bun run deploy:api                  build server.js, back up the DB, upload, switch, restart, health check
 #   bun run deploy:api -- --rollback    point `current` at the release before it and restart
-# First run also creates the `hishivam` user, /etc/hishivam/env (PORT, BUILD_TOKEN), the systemd unit, the
+# First run also creates the `hishivam` user, /etc/hishivam/env (PORT, BUILD_TOKEN, ADMIN_LOGIN_TOKEN), the systemd unit, the
 # hourly R2 backup and the builder's dirs (/opt/hishivam-site, /var/www/hishivam.com owned by hishivam).
 # An unhealthy release is rolled back automatically. DEPLOY_HOST overrides the target like deploy.sh.
 # shellcheck disable=SC2087 # heredocs expand local values on purpose; remote ones are escaped (\$)
@@ -58,6 +58,12 @@ ssh "$HOST" bash <<REMOTE
   if ! grep -q '^BUILD_TOKEN=' /etc/hishivam/env; then
     printf 'BUILD_TOKEN=%s\n' "\$(tr -dc a-f0-9 </dev/urandom | head -c 64)" >> /etc/hishivam/env
     echo "added BUILD_TOKEN to /etc/hishivam/env"
+  fi
+  # Admin sign-in: hishivam-bot confirms Telegram logins on /internal/admin-login with this token. The bot's
+  # deploy copies it into /etc/hishivam-bot/env from here; it is never printed.
+  if ! grep -q '^ADMIN_LOGIN_TOKEN=' /etc/hishivam/env; then
+    printf 'ADMIN_LOGIN_TOKEN=%s\n' "\$(tr -dc a-f0-9 </dev/urandom | head -c 64)" >> /etc/hishivam/env
+    echo "added ADMIN_LOGIN_TOKEN to /etc/hishivam/env"
   fi
   install -d -o hishivam -g hishivam -m 755 /opt/hishivam-site /opt/hishivam-site/releases /var/www/hishivam.com/releases
   chown -R hishivam:hishivam /var/www/hishivam.com

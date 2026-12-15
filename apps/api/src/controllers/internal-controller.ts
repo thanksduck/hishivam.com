@@ -1,15 +1,15 @@
 import { timingSafeEqual } from "node:crypto";
 import Elysia, { t } from "elysia";
-import { BUILD_TOKEN, IS_PROD } from "$/env";
+import { ADMIN_LOGIN_TOKEN, BUILD_TOKEN, IS_PROD } from "$/env";
 import { builder } from "$/lib/builder";
 import { AppError } from "$/lib/errors";
-import { contentService } from "$/lib/services";
+import { adminLoginService, contentService } from "$/lib/services";
 import { ok } from "$/lib/utils";
 
-const tokenOk = (header: string | null) => {
-  if (!BUILD_TOKEN) return !IS_PROD; // dev without a token: open; prod without one: closed
+const tokenOk = (token: string, header: string | null) => {
+  if (!token) return !IS_PROD; // dev without a token: open; prod without one: closed
   const given = Buffer.from(header?.replace(/^Bearer /, "") ?? "");
-  const want = Buffer.from(BUILD_TOKEN);
+  const want = Buffer.from(token);
   return given.length === want.length && timingSafeEqual(given, want);
 };
 
@@ -38,7 +38,7 @@ export const internalController = new Elysia({
   prefix: "/internal",
 })
   .onBeforeHandle(({ request }) => {
-    if (!tokenOk(request.headers.get("authorization")))
+    if (!tokenOk(BUILD_TOKEN, request.headers.get("authorization")))
       throw new AppError(401, "Bad or missing build token");
   })
   /** Build the site from the current content and source. `wait=1` answers when it is live. */
@@ -55,3 +55,38 @@ export const internalController = new Elysia({
     { query: buildQuery },
   )
   .get("/builds", () => ok(builder.history()));
+
+const nonceParams = t.Object({
+  nonce: t.String({
+    minLength: 16,
+    maxLength: 64,
+    pattern: "^[A-Za-z0-9_-]+$",
+  }),
+});
+
+/**
+ * hishivam-bot's side of the admin sign-in: it owns @hishivambot's webhook, so `/start login_<nonce>`
+ * lands there and it confirms here. Bearer ADMIN_LOGIN_TOKEN (in both env files), not BUILD_TOKEN.
+ */
+export const internalLoginController = new Elysia({
+  name: "internal_login_controller",
+  prefix: "/internal/admin-login",
+})
+  .onBeforeHandle(({ request }) => {
+    if (!tokenOk(ADMIN_LOGIN_TOKEN, request.headers.get("authorization")))
+      throw new AppError(401, "Bad or missing admin login token");
+  })
+  /** What the bot shows before asking: IP, browser, match code. */
+  .get("/:nonce", ({ params }) => ok(adminLoginService.peek(params.nonce)), {
+    params: nonceParams,
+  })
+  /** The tap: `telegramId` is the user who pressed the button (the API checks its own allow-list). */
+  .post(
+    "/:nonce",
+    ({ params, body }) =>
+      ok(adminLoginService.decide(params.nonce, body.telegramId, body.approve)),
+    {
+      params: nonceParams,
+      body: t.Object({ telegramId: t.Integer(), approve: t.Boolean() }),
+    },
+  );

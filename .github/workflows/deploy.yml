@@ -1,8 +1,8 @@
 name: Deploy
 
 # Push to main → CI → ship what changed to the hishivam server (Tailscale SSH, ephemeral tag:ci node):
-# hishivam-api first, then the nginx config, then the site's source, which hishivam-api builds on the server
-# from its content snapshot (scripts/deploy.sh waits for that build).
+# hishivam-api first, then the nginx config, then the admin SPA (built here, scripts/deploy-admin.sh), then the
+# site's source, which hishivam-api builds on the server from its content snapshot (scripts/deploy.sh waits).
 # The only GitHub secret is PROTON_PASS_TOKEN (environment production); the Tailscale OAuth client
 # comes from Proton Pass vault CI. See docs/ci-cd.md.
 
@@ -12,6 +12,7 @@ on:
     paths:
       - "apps/site/**"
       - "apps/api/**"
+      - "apps/admin/**"
       - "packages/**"
       - "package.json"
       - "bun.lock"
@@ -23,7 +24,7 @@ on:
       target:
         description: What to deploy
         type: choice
-        options: [site, api, nginx, all]
+        options: [site, api, admin, nginx, all]
         default: site
 
 permissions:
@@ -39,6 +40,7 @@ jobs:
       site: ${{ steps.diff.outputs.site }}
       api: ${{ steps.diff.outputs.api }}
       nginx: ${{ steps.diff.outputs.nginx }}
+      admin: ${{ steps.diff.outputs.admin }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,7 +53,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
           SHA: ${{ github.sha }}
         run: |
-          all() { printf 'site=true\napi=true\nnginx=true\n' >>"$GITHUB_OUTPUT"; }
+          all() { printf 'site=true\napi=true\nnginx=true\nadmin=true\n' >>"$GITHUB_OUTPUT"; }
           if [[ $EVENT == workflow_dispatch ]]; then
             if [[ $TARGET == all ]]; then all; else echo "$TARGET=true" >>"$GITHUB_OUTPUT"; fi
             exit 0
@@ -66,11 +68,13 @@ jobs:
           grep -qE '^(apps/site/|scripts/deploy\.sh)' <<<"$files" && echo site=true >>"$GITHUB_OUTPUT"
           grep -qE '^(apps/api/|scripts/deploy-api\.sh|deploy/hishivam-)' <<<"$files" && echo api=true >>"$GITHUB_OUTPUT"
           grep -qE '^deploy/nginx/' <<<"$files" && echo nginx=true >>"$GITHUB_OUTPUT"
+          # The admin's types come from apps/api, so an API change rebuilds it too.
+          grep -qE '^(apps/admin/|apps/api/src/|scripts/deploy-admin\.sh)' <<<"$files" && echo admin=true >>"$GITHUB_OUTPUT"
           true
 
   deploy:
     needs: [ci, changes]
-    if: needs.changes.outputs.site == 'true' || needs.changes.outputs.api == 'true' || needs.changes.outputs.nginx == 'true'
+    if: needs.changes.outputs.site == 'true' || needs.changes.outputs.api == 'true' || needs.changes.outputs.nginx == 'true' || needs.changes.outputs.admin == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -113,16 +117,30 @@ jobs:
       - name: nginx config
         if: needs.changes.outputs.nginx == 'true'
         run: bash scripts/deploy.sh --nginx
+      - name: Admin (build here → admin.hishivam.com)
+        if: needs.changes.outputs.admin == 'true'
+        run: bash scripts/deploy-admin.sh
       - name: Site (source → build on the server)
         if: needs.changes.outputs.site == 'true'
         run: bash scripts/deploy.sh
       - name: Smoke test
         env:
           API: ${{ needs.changes.outputs.api }}
+          ADMIN: ${{ needs.changes.outputs.admin }}
+          NGINX: ${{ needs.changes.outputs.nginx }}
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' https://hishivam.com/)
           echo "https://hishivam.com/ → $code"; [[ $code == 200 ]]
           if [[ $API == true ]]; then
             code=$(curl -s -o /dev/null -w '%{http_code}' https://hishivam.com/api/v1/public/snapshot)
             echo "https://hishivam.com/api/v1/public/snapshot → $code"; [[ $code == 200 ]]
+          fi
+          if [[ $ADMIN == true || $NGINX == true || $API == true ]]; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://admin.hishivam.com/)
+            echo "https://admin.hishivam.com/ → $code"; [[ $code == 200 ]]
+            # Signed out: 401 from the API through the admin's own origin, 404 on the public site.
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://admin.hishivam.com/api/v1/auth/me)
+            echo "https://admin.hishivam.com/api/v1/auth/me → $code"; [[ $code == 401 ]]
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://hishivam.com/api/v1/auth/me)
+            echo "https://hishivam.com/api/v1/auth/me → $code"; [[ $code == 404 ]]
           fi

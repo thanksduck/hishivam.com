@@ -35,6 +35,15 @@ export type Snapshot = {
   updatedAt: string;
 };
 
+/** What the admin edits: every row (drafts and archived projects too), with ids, sort and timestamps. */
+export type AdminContent = {
+  profile: Omit<SelectProfile, "id">;
+  links: SelectProfileLink[];
+  projects: SelectProject[];
+  experience: SelectExperience[];
+  skillGroups: SelectSkillGroup[];
+};
+
 const strip = <T extends Stamped>({ createdAt, updatedAt, sort, ...rest }: T) =>
   rest;
 
@@ -46,6 +55,7 @@ const strip = <T extends Stamped>({ createdAt, updatedAt, sort, ...rest }: T) =>
 class ContentService {
   #db: DB | null = null;
   #snapshot: Snapshot | null = null;
+  #admin: AdminContent | null = null;
   #body = "";
   #etag = "";
 
@@ -68,16 +78,21 @@ class ContentService {
       .where(eq(profileTable.id, 1));
     if (!profile) throw new Error("No profile row: run `bun run db:seed`");
     const { id: _single, ...profileWithoutId } = profile;
-    const [links, projects, experience, skillGroups] = await Promise.all([
+    const [links, allProjects, experience, skillGroups] = await Promise.all([
       db.select().from(profileLinksTable).orderBy(asc(profileLinksTable.sort)),
-      db
-        .select()
-        .from(projectsTable)
-        .where(eq(projectsTable.status, "published"))
-        .orderBy(asc(projectsTable.sort)),
+      db.select().from(projectsTable).orderBy(asc(projectsTable.sort)),
       db.select().from(experienceTable).orderBy(asc(experienceTable.sort)),
       db.select().from(skillGroupsTable).orderBy(asc(skillGroupsTable.sort)),
     ]);
+
+    const projects = allProjects.filter((p) => p.status === "published");
+    this.#admin = {
+      profile: profileWithoutId,
+      links,
+      projects: allProjects,
+      experience,
+      skillGroups,
+    };
 
     const rows: Stamped[] = [
       profile,
@@ -106,6 +121,13 @@ class ContentService {
     if (!this.#snapshot)
       throw new Error("contentService.initialize() was not called");
     return this.#snapshot;
+  }
+
+  /** Everything, for the admin. Served from memory like the snapshot. */
+  admin() {
+    if (!this.#admin)
+      throw new Error("contentService.initialize() was not called");
+    return this.#admin;
   }
 
   /** The serialized `ok(snapshot)` response, answered with 304 when the caller already has it. */

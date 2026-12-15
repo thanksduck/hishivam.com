@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Ship hishivam.com's source to the server; hishivam-api builds it there and swaps it live.
 #   bun run deploy                 upload the site source, install, switch, then have the API build it (waits)
-#   bun run deploy -- --nginx      install deploy/nginx/* on the server and reload nginx
+#   bun run deploy -- --nginx      install deploy/nginx/* (hishivam.com + admin.hishivam.com) and reload nginx
 #   bun run deploy -- --rollback   point the web root's `current` at the release before it (repeat to go further back)
 # Content comes from the API's snapshot, so a content edit needs no deploy: the API rebuilds on its own.
 # The build (astro build → precompress → /var/www/hishivam.com/releases/<UTC> → `current` → IndexNow) is
@@ -21,6 +21,8 @@ case ${1:-} in
   --nginx)
     scp -q deploy/nginx/hishivam.com.conf "$HOST:/etc/nginx/conf.d/hishivam.com.conf"
     scp -q deploy/nginx/hishivam-headers.conf "$HOST:/etc/nginx/snippets/hishivam-headers.conf"
+    scp -q deploy/nginx/admin.hishivam.com.conf "$HOST:/etc/nginx/conf.d/admin.hishivam.com.conf"
+    scp -q deploy/nginx/hishivam-admin-headers.conf "$HOST:/etc/nginx/snippets/hishivam-admin-headers.conf"
     ssh "$HOST" 'nginx -t && systemctl reload nginx && echo "nginx reloaded"'
     exit ;;
   --rollback)
@@ -31,11 +33,13 @@ case ${1:-} in
     exit ;;
 esac
 
-# What `bun install` and `astro build` need: the workspace manifests, the site, and the API seed (dev fallback).
+# What `bun install` and `astro build` need: the workspace manifests (every workspace's package.json, or the
+# frozen lockfile no longer matches), the site, and the API seed (dev fallback).
 REL=$(date -u +%Y%m%d-%H%M%S)
 echo "› uploading site source $REL to $HOST"
 TAR_FLAGS=(); [[ $(uname) == Darwin ]] && TAR_FLAGS=(--no-mac-metadata --no-xattrs)
-git ls-files -z -- package.json bun.lock packages apps/site apps/api/package.json apps/api/src/db/seed/content.json |
+git ls-files -z -- package.json bun.lock packages apps/site apps/api/package.json apps/admin/package.json \
+  apps/api/src/db/seed/content.json |
   COPYFILE_DISABLE=1 tar "${TAR_FLAGS[@]}" --null -T - -czf - |
   ssh "$HOST" "set -e
     install -d -o hishivam -g hishivam -m 755 $SRC $SRC/releases $SRC/releases/$REL

@@ -13,7 +13,7 @@ helpers (`screenshot()`, `featured`, `allSkills`). Types come from `@hishivam/ap
   code (`lib/`, islands): it would bundle the loader. Hand values to the browser in data attributes
   (`data-roles` on the hero typer).
 - Projects: `featured` puts a project in the sticky stack, the rest go in the "More work" grid. `image` is a file in
-  `src/assets/projects/` (images stay in git until media uploads arrive with the admin), or `cover` for an animated SVG
+  `src/assets/projects/` (images stay in git: the admin picks from them, uploads come later), or `cover` for an animated SVG
   (`mail`, `link`, `traffic`, `blog`, `api`). `phone` adds a phone screenshot beside the case study.
   `appCategory` marks an app with a store listing: its page gets `SoftwareApplication` JSON-LD tied to `#person`.
   `role` says what Shivam did; a role starting with "Founder" makes him `author`, anything else `contributor`.

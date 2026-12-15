@@ -6,6 +6,9 @@ export const ADMIN_DOMAIN = `admin.${SITE_DOMAIN}`;
 export const SITE_URL = `https://${SITE_DOMAIN}`;
 export const ADMIN_URL = `https://${ADMIN_DOMAIN}`;
 
+/** The Telegram bot (hishivam-bot) that admin sign-in goes through: t.me/<bot>?start=login_<nonce>. */
+export const TELEGRAM_BOT = "hishivambot";
+
 /** Local dev ports; nginx proxies /api to API_PORT in production. */
 export const PORTS = { site: 4322, api: 4380, admin: 4369 } as const;
 

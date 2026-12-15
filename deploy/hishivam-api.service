@@ -2,8 +2,9 @@
 # Releases live in /opt/hishivam-api/releases/<UTC timestamp>/server.js; `current` is swapped atomically.
 # The SQLite database is /var/lib/hishivam/hishivam.db (StateDirectory, owned by the hishivam user);
 # migrations are inside server.js and run at start. Env: /etc/hishivam/env (root, 600, read by systemd):
-# PORT, BUILD_TOKEN. The builder runs `astro build` from /opt/hishivam-site/current/apps/site (shipped by
-# scripts/deploy.sh) into /var/www/hishivam.com/releases and swaps `current` there, so both are writable.
+# PORT, BUILD_TOKEN, ADMIN_LOGIN_TOKEN (hishivam-bot → /internal/admin-login). The builder runs `astro build`
+# from /opt/hishivam-site/current/apps/site (shipped by scripts/deploy.sh) into /var/www/hishivam.com/releases
+# and swaps `current` there, so both are writable.
 # Logs: journalctl -u hishivam-api.
 [Unit]
 Description=hishivam-api (Bun)

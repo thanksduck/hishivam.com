@@ -15,6 +15,7 @@
       "!!**/.astro",
       "!!**/drizzle",
       "!**/migrations.gen.ts",
+      "!**/routeTree.gen.ts",
 
       "!!**/public"
     ]

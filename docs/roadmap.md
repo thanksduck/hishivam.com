@@ -87,7 +87,7 @@ src/
 | 1 | Move the site to `apps/site`, add `packages/config`, workspace catalog, CI paths | done 2026-12-16 |
 | 2 | hishivam-api: schema, RAM store, seed from `apps/site/src/data`, `GET /v1/snapshot`, systemd + nginx `/api` | done 2026-12-16 |
 | 3 | Site builds from the snapshot; builder on the server; CI deploys code then triggers a server build | built 2026-12-16 |
-| 4 | Admin: Telegram login, CRUD, build panel | admin.hishivam.com |
+| 4 | Admin: Telegram login, CRUD, build panel | done 2026-12-16: admin.hishivam.com |
 | 5 | Blog + scheduler + feeds + OG images | first scheduled posts |
 | 6 | SEO lab: beacons, Search Console import, keyword tracker | measurable ranking work |
 | 7 | Studio (visual preview of drafts) | |
@@ -126,11 +126,27 @@ browsers get more, loaded only after the page is idle or on click.
   `t.me/hishivambot?start=login_<nonce>` lands in hishivam-bot, which confirms it to hishivam-api on
   `127.0.0.1:4380/internal/…` (bearer token in both env files). That is a small change in the bot repo too.
   TLS cert for `admin.hishivam.com` issued 2026-12-16 (webroot, ECDSA P-384, auto-renews). Start prompt:
-  docs/phase-4-prompt.md.
+  docs/phase-4-prompt.md. **Built 2026-12-16** (see "Phase 4 (built)" below).
 - Phase 6: verify hishivam.com in Google Search Console + Bing Webmaster Tools, and a Google service
   account with read access to the property (its JSON key goes in Proton Pass).
 - SpentOwl "play": a public sandbox on spentowl.com (read-only demo account or the guest mode the
   mobile app already has, brought to the web). That work lives in the finance-tracker repo.
+
+## Phase 4 (built)
+
+- `apps/admin` (Vite + React 19 + TanStack Router/Query/Form + Tailwind v4, Zod built from the API's `LIMITS`):
+  overview, projects (draft → published → archived, reorder, search), profile, profile links, experience, skills,
+  build panel (history with logs, rebuild now, rollback to any kept release), sessions (revoke one / all others).
+  Strict CSP (no inline script or style), `noindex` everywhere.
+- Sign-in: the admin shows `t.me/hishivambot?start=login_<nonce>` (QR on desktop) and a 4-digit code; hishivam-bot
+  asks "Sign in to admin.hishivam.com?" with the code, IP and browser; the tap goes to
+  `127.0.0.1:4380/internal/admin-login/<nonce>` (bearer `ADMIN_LOGIN_TOKEN`); the browser's poll (bound to an
+  http-only cookie) becomes a session. Only Telegram `1729055751` (API allow-list `ADMIN_TELEGRAM_IDS`, plus the bot's
+  chat allow-list). Requests live 5 minutes, 10 starts per IP per 10 minutes.
+- Sessions: opaque `hsa_…` token in a `__Host-` http-only SameSite=Strict cookie, SHA-256 in `admin_sessions`, cached in
+  memory; 7 days idle (rolling), 30 days at most, revocable; writes also check `Origin`.
+- Every write: SQLite → `contentService.reload()` → `builder.queue(reason)`; builds are kept in the `builds` table.
+- Not yet: media upload (images still ship with the site's source), blog (phase 5), studio (phase 7).
 
 ## Phase 0 (this commit)
 

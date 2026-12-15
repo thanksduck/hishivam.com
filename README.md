@@ -6,7 +6,7 @@ Everything behind **hishivam.com**, Shivam Shukla's site, in one Bun workspace.
 | --- | --- |
 | `apps/site` | hishivam.com: Astro 7 static site (Tailwind v4, GSAP, Lenis) |
 | `apps/api` | hishivam-api: Elysia + Drizzle + SQLite, every read served from memory ([CLAUDE.md](apps/api/CLAUDE.md)) |
-| `apps/admin` | admin.hishivam.com: Vite + React 19 + TanStack, Telegram login (phase 4) |
+| `apps/admin` | admin.hishivam.com: Vite + React 19 + TanStack, Telegram login (`bun run dev:admin`) |
 | `packages/config` | domains, ports, brand (`@hishivam/config/app`), shared tsconfig |
 | `deploy/` | nginx vhosts, the `hishivam-api` systemd unit and its SQLite → R2 backup, installed on the server |
 | `scripts/` | `deploy.sh` (site source → server, where hishivam-api builds it), `deploy-api.sh` (API release + rollback) |

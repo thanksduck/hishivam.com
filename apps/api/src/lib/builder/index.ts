@@ -18,8 +18,12 @@ import { extname, join } from "node:path";
 import { promisify } from "node:util";
 import { brotliCompress, constants, gzip } from "node:zlib";
 import { INDEXNOW_KEY, SITE_DOMAIN, SITE_URL } from "@hishivam/config/app";
+import { desc, notInArray } from "drizzle-orm";
+import type { DB } from "$/db";
+import { buildsTable } from "$/db/schema";
 import { INDEXNOW, SITE_ROOT, SITE_SRC } from "$/env";
-import { contentService } from "$/lib/services";
+import { AppError } from "$/lib/errors";
+import { contentService } from "$/lib/services/content-services/content-service";
 
 /** Releases kept in SITE_ROOT/releases besides the live one (`bun run deploy -- --rollback` walks them). */
 const KEEP = 5;
@@ -28,6 +32,10 @@ const DEBOUNCE_MS = 2_000;
 const BUILD_TIMEOUT_MS = 5 * 60_000;
 const LOG_LINES = 80;
 const HISTORY = 20;
+/** Rows kept in the builds table. */
+const HISTORY_DB = 100;
+/** A release directory name: the UTC stamp, maybe with a -2 suffix. */
+const RELEASE = /^\d{8}-\d{6}(?:-\d+)?$/;
 const COMPRESS = new Set([
   ".html",
   ".css",
@@ -39,6 +47,8 @@ const COMPRESS = new Set([
   ".txt",
   ".webmanifest",
 ]);
+
+export type Release = { id: string; at: string; live: boolean };
 
 export type Build = {
   id: string;
@@ -65,6 +75,59 @@ class Builder {
   #next: Promise<Build> | null = null;
   #timer: Timer | null = null;
   #history: Build[] = [];
+  #db: DB | null = null;
+
+  /** Load the recent history from SQLite; a build cut off by a restart is marked failed. */
+  initialize(db: DB) {
+    this.#db = db;
+    const rows = db
+      .select()
+      .from(buildsTable)
+      .orderBy(desc(buildsTable.startedAt))
+      .limit(HISTORY)
+      .all();
+    this.#history = rows.map((r) => ({
+      id: r.id,
+      reason: r.reason,
+      status: r.status,
+      startedAt: r.startedAt.toISOString(),
+      ms: r.ms ?? undefined,
+      log: r.log,
+      error: r.error ?? undefined,
+    }));
+    for (const b of this.#history)
+      if (b.status === "running") {
+        b.status = "failed";
+        b.error = "interrupted by an API restart";
+        this.#save(b);
+      }
+  }
+
+  #save(b: Build) {
+    const db = this.#db;
+    if (!db) return;
+    try {
+      const row = {
+        reason: b.reason,
+        status: b.status,
+        ms: b.ms ?? null,
+        log: b.log,
+        error: b.error ?? null,
+      };
+      db.insert(buildsTable)
+        .values({ id: b.id, startedAt: new Date(b.startedAt), ...row })
+        .onConflictDoUpdate({ target: buildsTable.id, set: row })
+        .run();
+      const keep = db
+        .select({ id: buildsTable.id })
+        .from(buildsTable)
+        .orderBy(desc(buildsTable.startedAt))
+        .limit(HISTORY_DB);
+      db.delete(buildsTable).where(notInArray(buildsTable.id, keep)).run();
+    } catch (e) {
+      console.error("[builder] saving history:", e);
+    }
+  }
 
   /** Build now (or right after the running build) and resolve with that build's result. */
   request(reason: string): Promise<Build> {
@@ -95,10 +158,78 @@ class Builder {
     return this.#history;
   }
 
+  /** For the admin's build panel. */
+  async status() {
+    return {
+      running: this.#running !== null,
+      queued: this.#timer !== null || this.#next !== null,
+      live: await this.#live(),
+    };
+  }
+
+  async #live() {
+    const target = await readlink(join(SITE_ROOT, "current")).catch(() => "");
+    return target.replace(/^releases\//, "") || null;
+  }
+
+  /** The releases on disk, newest first (by mtime, like the pruning). */
+  async releases(): Promise<Release[]> {
+    const dir = join(SITE_ROOT, "releases");
+    const live = await this.#live();
+    const names = (await readdir(dir).catch(() => [] as string[])).filter((d) =>
+      RELEASE.test(d),
+    );
+    const list = await Promise.all(
+      names.map(async (id) => ({
+        id,
+        mtime: (await stat(join(dir, id))).mtimeMs,
+      })),
+    );
+    return list
+      .sort((a, b) => b.mtime - a.mtime)
+      .map(({ id, mtime }) => ({
+        id,
+        at: new Date(mtime).toISOString(),
+        live: id === live,
+      }));
+  }
+
+  /**
+   * Point `current` at an earlier release (atomic swap, nothing rebuilt). The next content edit or
+   * deploy builds from the current content again. Refused while a build runs, which would swap it back.
+   */
+  async rollback(id: string): Promise<Build> {
+    if (!RELEASE.test(id)) throw new AppError(400, "Bad release name.");
+    if (this.#running)
+      throw new AppError(409, "A build is running. Try again when it's done.");
+    const live = await this.#live();
+    if (id === live) throw new AppError(409, `${id} is already live.`);
+    const st = await stat(join(SITE_ROOT, "releases", id)).catch(() => null);
+    if (!st?.isDirectory())
+      throw new AppError(404, `No release ${id} on the server.`);
+    const t0 = performance.now();
+    await this.#swap(`releases/${id}`);
+    const entry: Build = {
+      id: `rollback-${await this.#newId()}`,
+      reason: `rollback to ${id}`,
+      status: "ok",
+      startedAt: new Date().toISOString(),
+      ms: Math.round(performance.now() - t0),
+      log: [
+        `› current: releases/${live ?? "-"} → releases/${id}`,
+        `✔ live: releases/${id}`,
+      ],
+    };
+    this.#history = [entry, ...this.#history].slice(0, HISTORY);
+    this.#save(entry);
+    console.info(`[builder] rollback ${live} → ${id}`);
+    return entry;
+  }
+
   /** At boot: a server with no live site (fresh install) builds one. */
   async ensureLive() {
     const live = await stat(join(SITE_ROOT, "current")).catch(() => null);
-    if (!live) void this.request("no live release");
+    if (!live) void this.request("first build: no live release");
   }
 
   async #run(reason: string): Promise<Build> {
@@ -110,6 +241,7 @@ class Builder {
       log: [],
     };
     this.#history = [build, ...this.#history].slice(0, HISTORY);
+    this.#save(build);
     const t0 = performance.now();
     const log = (line: string) => {
       build.log.push(line);
@@ -155,6 +287,7 @@ class Builder {
       await rm(snapshotFile, { force: true });
       if (stage) await rm(stage, { recursive: true, force: true });
       build.ms = Math.round(performance.now() - t0);
+      this.#save(build);
       console.info(
         `[builder] ${build.id} ${build.status} in ${build.ms} ms (${reason})${build.error ? `: ${build.error}` : ""}`,
       );
