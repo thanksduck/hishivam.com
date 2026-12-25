@@ -19,6 +19,9 @@ import { Route as AdminSessionsRouteImport } from './routes/_admin/sessions'
 import { Route as AdminExperienceIndexRouteImport } from './routes/_admin/experience/index'
 import { Route as AdminExperienceIdRouteImport } from './routes/_admin/experience/$id'
 import { Route as AdminExperienceNewRouteImport } from './routes/_admin/experience/new'
+import { Route as AdminPostsIndexRouteImport } from './routes/_admin/posts/index'
+import { Route as AdminPostsSlugRouteImport } from './routes/_admin/posts/$slug'
+import { Route as AdminPostsNewRouteImport } from './routes/_admin/posts/new'
 import { Route as AdminProjectsIndexRouteImport } from './routes/_admin/projects/index'
 import { Route as AdminProjectsSlugRouteImport } from './routes/_admin/projects/$slug'
 import { Route as AdminProjectsNewRouteImport } from './routes/_admin/projects/new'
@@ -75,6 +78,21 @@ const AdminExperienceNewRoute = AdminExperienceNewRouteImport.update({
   path: '/experience/new',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPostsIndexRoute = AdminPostsIndexRouteImport.update({
+  id: '/posts/',
+  path: '/posts/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPostsSlugRoute = AdminPostsSlugRouteImport.update({
+  id: '/posts/$slug',
+  path: '/posts/$slug',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPostsNewRoute = AdminPostsNewRouteImport.update({
+  id: '/posts/new',
+  path: '/posts/new',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminProjectsIndexRoute = AdminProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -115,11 +133,14 @@ export interface FileRoutesByFullPath {
   '/sessions': typeof AdminSessionsRoute
   '/experience/$id': typeof AdminExperienceIdRoute
   '/experience/new': typeof AdminExperienceNewRoute
+  '/posts/$slug': typeof AdminPostsSlugRoute
+  '/posts/new': typeof AdminPostsNewRoute
   '/projects/$slug': typeof AdminProjectsSlugRoute
   '/projects/new': typeof AdminProjectsNewRoute
   '/skills/$id': typeof AdminSkillsIdRoute
   '/skills/new': typeof AdminSkillsNewRoute
   '/experience/': typeof AdminExperienceIndexRoute
+  '/posts/': typeof AdminPostsIndexRoute
   '/projects/': typeof AdminProjectsIndexRoute
   '/skills/': typeof AdminSkillsIndexRoute
 }
@@ -132,11 +153,14 @@ export interface FileRoutesByTo {
   '/': typeof AdminIndexRoute
   '/experience/$id': typeof AdminExperienceIdRoute
   '/experience/new': typeof AdminExperienceNewRoute
+  '/posts/$slug': typeof AdminPostsSlugRoute
+  '/posts/new': typeof AdminPostsNewRoute
   '/projects/$slug': typeof AdminProjectsSlugRoute
   '/projects/new': typeof AdminProjectsNewRoute
   '/skills/$id': typeof AdminSkillsIdRoute
   '/skills/new': typeof AdminSkillsNewRoute
   '/experience': typeof AdminExperienceIndexRoute
+  '/posts': typeof AdminPostsIndexRoute
   '/projects': typeof AdminProjectsIndexRoute
   '/skills': typeof AdminSkillsIndexRoute
 }
@@ -151,11 +175,14 @@ export interface FileRoutesById {
   '/_admin/': typeof AdminIndexRoute
   '/_admin/experience/$id': typeof AdminExperienceIdRoute
   '/_admin/experience/new': typeof AdminExperienceNewRoute
+  '/_admin/posts/$slug': typeof AdminPostsSlugRoute
+  '/_admin/posts/new': typeof AdminPostsNewRoute
   '/_admin/projects/$slug': typeof AdminProjectsSlugRoute
   '/_admin/projects/new': typeof AdminProjectsNewRoute
   '/_admin/skills/$id': typeof AdminSkillsIdRoute
   '/_admin/skills/new': typeof AdminSkillsNewRoute
   '/_admin/experience/': typeof AdminExperienceIndexRoute
+  '/_admin/posts/': typeof AdminPostsIndexRoute
   '/_admin/projects/': typeof AdminProjectsIndexRoute
   '/_admin/skills/': typeof AdminSkillsIndexRoute
 }
@@ -170,11 +197,14 @@ export interface FileRouteTypes {
     | '/sessions'
     | '/experience/$id'
     | '/experience/new'
+    | '/posts/$slug'
+    | '/posts/new'
     | '/projects/$slug'
     | '/projects/new'
     | '/skills/$id'
     | '/skills/new'
     | '/experience/'
+    | '/posts/'
     | '/projects/'
     | '/skills/'
   fileRoutesByTo: FileRoutesByTo
@@ -187,11 +217,14 @@ export interface FileRouteTypes {
     | '/'
     | '/experience/$id'
     | '/experience/new'
+    | '/posts/$slug'
+    | '/posts/new'
     | '/projects/$slug'
     | '/projects/new'
     | '/skills/$id'
     | '/skills/new'
     | '/experience'
+    | '/posts'
     | '/projects'
     | '/skills'
   id:
@@ -205,11 +238,14 @@ export interface FileRouteTypes {
     | '/_admin/'
     | '/_admin/experience/$id'
     | '/_admin/experience/new'
+    | '/_admin/posts/$slug'
+    | '/_admin/posts/new'
     | '/_admin/projects/$slug'
     | '/_admin/projects/new'
     | '/_admin/skills/$id'
     | '/_admin/skills/new'
     | '/_admin/experience/'
+    | '/_admin/posts/'
     | '/_admin/projects/'
     | '/_admin/skills/'
   fileRoutesById: FileRoutesById
@@ -291,6 +327,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminExperienceNewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/posts/': {
+      id: '/_admin/posts/'
+      path: '/posts'
+      fullPath: '/posts/'
+      preLoaderRoute: typeof AdminPostsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/posts/$slug': {
+      id: '/_admin/posts/$slug'
+      path: '/posts/$slug'
+      fullPath: '/posts/$slug'
+      preLoaderRoute: typeof AdminPostsSlugRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/posts/new': {
+      id: '/_admin/posts/new'
+      path: '/posts/new'
+      fullPath: '/posts/new'
+      preLoaderRoute: typeof AdminPostsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/projects/': {
       id: '/_admin/projects/'
       path: '/projects'
@@ -344,11 +401,14 @@ interface AdminRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   AdminExperienceIdRoute: typeof AdminExperienceIdRoute
   AdminExperienceNewRoute: typeof AdminExperienceNewRoute
+  AdminPostsSlugRoute: typeof AdminPostsSlugRoute
+  AdminPostsNewRoute: typeof AdminPostsNewRoute
   AdminProjectsSlugRoute: typeof AdminProjectsSlugRoute
   AdminProjectsNewRoute: typeof AdminProjectsNewRoute
   AdminSkillsIdRoute: typeof AdminSkillsIdRoute
   AdminSkillsNewRoute: typeof AdminSkillsNewRoute
   AdminExperienceIndexRoute: typeof AdminExperienceIndexRoute
+  AdminPostsIndexRoute: typeof AdminPostsIndexRoute
   AdminProjectsIndexRoute: typeof AdminProjectsIndexRoute
   AdminSkillsIndexRoute: typeof AdminSkillsIndexRoute
 }
@@ -361,11 +421,14 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   AdminExperienceIdRoute: AdminExperienceIdRoute,
   AdminExperienceNewRoute: AdminExperienceNewRoute,
+  AdminPostsSlugRoute: AdminPostsSlugRoute,
+  AdminPostsNewRoute: AdminPostsNewRoute,
   AdminProjectsSlugRoute: AdminProjectsSlugRoute,
   AdminProjectsNewRoute: AdminProjectsNewRoute,
   AdminSkillsIdRoute: AdminSkillsIdRoute,
   AdminSkillsNewRoute: AdminSkillsNewRoute,
   AdminExperienceIndexRoute: AdminExperienceIndexRoute,
+  AdminPostsIndexRoute: AdminPostsIndexRoute,
   AdminProjectsIndexRoute: AdminProjectsIndexRoute,
   AdminSkillsIndexRoute: AdminSkillsIndexRoute,
 }

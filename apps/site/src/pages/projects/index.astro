@@ -1,0 +1,59 @@
+---
+import ProjectCover from "@/components/ProjectCover.astro";
+import { profile } from "@/data/profile";
+import { credit, projects } from "@/data/projects";
+import Base from "@/layouts/Base.astro";
+
+const site = Astro.site!.toString();
+const url = new URL("/projects/", site).toString();
+const names = projects.slice(0, 4).map((p) => p.title);
+const ld = [
+  {
+    "@type": "CollectionPage",
+    "@id": `${url}#page`,
+    url,
+    name: `Projects by ${profile.name}`,
+    isPartOf: { "@id": `${site}#website` },
+    about: { "@id": `${site}#person` },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: projects.map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: p.title,
+        url: `${url}${p.slug}/`,
+      })),
+    },
+  },
+];
+---
+
+<Base
+  title={`Projects by ${profile.name} · ${profile.title}`}
+  description={`${projects.length} projects by ${profile.name}: ${names.join(", ")} and more. What each one does, the stack behind it and the role played.`}
+  ld={ld}
+>
+  <div class="container-x pt-28 pb-24 sm:pt-36">
+    <p data-hero-fade class="label">// projects</p>
+    <h1 data-wipe class="mt-5 font-display text-[clamp(2.6rem,8vw,6.5rem)] font-bold leading-[0.95] tracking-[-0.04em]">
+      <span class="wipe"><span class="wipe-text">Projects</span><span class="wipe-block" aria-hidden="true"></span></span>
+    </h1>
+    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        projects.map((p, i) => (
+          <a
+            href={`/projects/${p.slug}/`}
+            data-cursor="view"
+            class="group flex min-w-0 flex-col rounded-[1.25rem] border border-line bg-surface p-4"
+            style={`--cv:${p.accent}`}
+          >
+            <ProjectCover project={p} eager={i < 3} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" />
+            <h2 class="mt-5 font-display text-2xl font-semibold tracking-tight">{p.title}</h2>
+            <p class="mt-2 text-sm text-muted">{p.summary}</p>
+            <p class="mt-auto pt-4 font-mono text-xs text-[var(--cv)]">{credit(p)}</p>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>

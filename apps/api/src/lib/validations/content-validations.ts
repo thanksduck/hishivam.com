@@ -105,6 +105,28 @@ export const projectStatusBody = t.Object({
   status: t.UnionEnum(contentStatuses),
 });
 
+const B = LIMITS.post;
+const postFields = {
+  title: str(B.title),
+  description: str(B.description),
+  body: str(B.body),
+  tags: list(B.tags),
+  projectSlug: t.Union([slugField, t.Null()]),
+};
+export const postCreateBody = t.Object({ slug: slugField, ...postFields });
+export const postUpdateBody = t.Object(postFields);
+export type PostCreateBody = typeof postCreateBody.static;
+export type PostUpdateBody = typeof postUpdateBody.static;
+/** Publishing with a future `publishAt` schedules the post; without one it goes live now. */
+export const postStatusBody = t.Object({
+  status: t.UnionEnum(contentStatuses),
+  publishAt: t.Optional(t.String({ format: "date-time" })),
+});
+export type PostStatusBody = typeof postStatusBody.static;
+export const postPreviewBody = t.Object({
+  body: t.String({ maxLength: B.body }),
+});
+
 const E = LIMITS.experience;
 export const experienceBody = t.Object({
   company: str(E.company),

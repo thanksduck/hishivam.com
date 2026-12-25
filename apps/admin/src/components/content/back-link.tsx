@@ -6,7 +6,7 @@ export function BackLink({
   to,
   label,
 }: {
-  to: "/projects" | "/experience" | "/skills";
+  to: "/projects" | "/posts" | "/experience" | "/skills";
   label: string;
 }) {
   return (

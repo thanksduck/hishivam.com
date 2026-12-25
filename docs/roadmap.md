@@ -88,7 +88,7 @@ src/
 | 2 | hishivam-api: schema, RAM store, seed from `apps/site/src/data`, `GET /v1/snapshot`, systemd + nginx `/api` | done 2026-12-16 |
 | 3 | Site builds from the snapshot; builder on the server; CI deploys code then triggers a server build | built 2026-12-16 |
 | 4 | Admin: Telegram login, CRUD, build panel | done 2026-12-16: admin.hishivam.com |
-| 5 | Blog + scheduler + feeds + OG images | first scheduled posts |
+| 5 | Blog + scheduler + feeds + OG images | built 2026-12-25, first posts still drafts (see "Phase 5 (built)") |
 | 6 | SEO lab: beacons, Search Console import, keyword tracker | measurable ranking work |
 | 7 | Studio (visual preview of drafts) | |
 | 8 | Agents: Markdown twins, MCP | |
@@ -146,7 +146,7 @@ browsers get more, loaded only after the page is idle or on click.
 - Sessions: opaque `hsa_…` token in a `__Host-` http-only SameSite=Strict cookie, SHA-256 in `admin_sessions`, cached in
   memory; 7 days idle (rolling), 30 days at most, revocable; writes also check `Origin`.
 - Every write: SQLite → `contentService.reload()` → `builder.queue(reason)`; builds are kept in the `builds` table.
-- Not yet: media upload (images still ship with the site's source), blog (phase 5), studio (phase 7).
+- Not yet: media upload (images still ship with the site's source), studio (phase 7).
 
 ## Phase 0 (this commit)
 
@@ -155,3 +155,12 @@ browsers get more, loaded only after the page is idle or on click.
 - MyAstaLife gets its App Store link.
 - Hero `<h1>` and contact `<h2>` are plain text in the HTML; letters are split by JS for the animation.
 - `/llms.txt` generated from the same data as the pages.
+
+## Phase 5 (built)
+
+- API: `posts` table, draft / scheduled / live states, a scheduler that publishes at `publishAt`, draft import.
+- Admin: Posts, with a Markdown editor, preview, publish, schedule, unpublish, archive and delete.
+- Site: `/blog/`, `/blog/<slug>/` with `Article` JSON-LD, RSS, sitemap `lastmod` per post, posts in both llms files.
+- Shipped with it: `/about/` with a FAQ, `/projects/`, a share card per project, `/llms-full.txt`, 301s for the old
+  `.html` pages, AI crawlers named in `robots.txt`.
+- Not yet: tag pages, JSON feed, per-post share images (a post uses its project's card).

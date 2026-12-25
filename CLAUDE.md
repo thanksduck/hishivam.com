@@ -11,7 +11,7 @@ the plan is docs/roadmap.md. Each app has its own `CLAUDE.md`: read it before wo
 - Push to `main` deploys via GitHub Actions + Proton Pass + Tailscale: see docs/ci-cd.md.
 - Keep internal links trailing-slashed (`/projects/foo/`), matching canonicals and the sitemap.
 - SEO rules (entity id `https://hishivam.com/#person`, real text in headings, one URL per page): docs/seo-playbook.md.
-- Content lives in hishivam-api's SQLite, not in git; production builds run on the server (docs/ci-cd.md).
+- Content (blog posts too) lives in hishivam-api's SQLite, not in git; the repo is public, so never commit a draft post; production builds run on the server (docs/ci-cd.md).
 
 ## Working on the hishivam server itself
 

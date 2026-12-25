@@ -31,6 +31,8 @@ src/
     builder/          the site build: snapshot → `astro build` (SITE_SRC) → precompress → releases/<UTC> → `current`
                       → IndexNow; one at a time, a request mid-build gets one follow-up; queue() debounces edits;
                       history persisted in `builds`; releases() / rollback(id)
+    scheduler/        sleeps until the next post's `publishAt`, then reload + build; re-armed by every reload, and
+                      catches up at start on a post that came due while the API was down
   types/              limits.ts: LIMITS + patterns, shared with the admin's Zod (keep both in step);
                       shapes of JSON columns (Link, CoverKind, PhoneShot…); snapshot.ts: the snapshot types the
                       site imports (`@hishivam/api/types/snapshot`)
@@ -54,6 +56,16 @@ src/
 - Responses are `ok(data, message)` / `fail(message)`; the snapshot is pre-serialized and answers `If-None-Match`.
 - Controllers: validate → service → `ok(...)`, no try/catch, no db.
 
+## Posts
+
+- A post is live when it is `published` and `publishAt` has passed; a future `publishAt` means scheduled. Only live
+  posts are in the public snapshot. Writes that change nothing public (drafts, scheduled posts) queue no build.
+- A slug is fixed once created. A live or scheduled post must be unpublished or archived before it can be deleted.
+- The repo is public: keep unpublished posts out of git. `apps/api/data/drafts/*.md` is ignored; the frontmatter is
+  `title`, `description`, `tags`, `project` (a project slug), the file name is the slug, sections start at `##`.
+  Import them as drafts with `bun run --cwd apps/api posts:import data/drafts/*.md` (dev API running; `API_ORIGIN` and
+  `BUILD_TOKEN` pick another server), then read them in the site's design with `bun run dev:drafts`.
+
 ## Endpoints
 
 | Route | What |
@@ -64,6 +76,8 @@ src/
 | `POST /internal/build?wait=1&reason=…` | build the site from memory; `wait=1` answers when live (422 + log on failure) |
 | `POST /internal/reload?wait=1` | re-read SQLite into memory (after an edit outside the API), then build |
 | `GET /internal/builds` | the last 20 builds with their log tails |
+| `POST /internal/posts` | add a post as a draft (`posts:import`) |
+| `GET /internal/preview-snapshot` | the snapshot with drafts and scheduled posts shown as live (`bun run dev:drafts`) |
 | `GET` / `POST /internal/admin-login/:nonce` | hishivam-bot: peek a sign-in request (code, IP, UA) / decide `{ telegramId, approve }` |
 | `POST /api/v1/auth/telegram/start`, `/poll` | admin sign-in: deep link + code; poll (login cookie) → session cookie |
 | `GET /api/v1/auth/me`, `POST /auth/logout` | current session / sign out |
@@ -71,6 +85,7 @@ src/
 | `PUT /api/v1/admin/profile` | profile |
 | `/api/v1/admin/{links,experience,skills}` | `POST`, `PUT /:id`, `DELETE /:id`, `PUT /order {ids}` |
 | `/api/v1/admin/projects` | `POST` (draft), `GET`/`PUT`/`DELETE /:slug`, `PATCH /:slug/status`, `PUT /order {slugs}` |
+| `/api/v1/admin/posts` | `POST` (draft), `PUT`/`DELETE /:slug`, `PATCH /:slug/status {status, publishAt?}`, `POST /preview` (Markdown → HTML) |
 | `/api/v1/admin/builds` | `GET` (status, history, releases), `GET /:id` (log), `POST` (rebuild), `POST /rollback {release}` |
 | `/api/v1/admin/sessions` | `GET`, `DELETE /:id`, `POST /revoke-others` |
 

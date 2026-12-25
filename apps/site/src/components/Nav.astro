@@ -1,4 +1,5 @@
 ---
+import { posts } from "@/data/posts";
 import { profile } from "@/data/profile";
 
 const links = [
@@ -6,6 +7,7 @@ const links = [
   { href: "/#experience", label: "Experience", id: "experience" },
   { href: "/#stack", label: "Stack", id: "stack" },
   { href: "/#about", label: "About", id: "about" },
+  ...(posts.length ? [{ href: "/blog/", label: "Blog", id: "blog" }] : []),
   { href: "/#contact", label: "Contact", id: "contact" },
 ];
 ---

@@ -22,6 +22,14 @@ const dtf = new Intl.DateTimeFormat("en-IN", {
 });
 export const dateTime = (d: Date | string | number) => dtf.format(new Date(d));
 
+/** A date as the browser-local value of <input type="datetime-local">. */
+export function localInput(d: Date | string | number) {
+  const x = new Date(d);
+  return new Date(x.getTime() - x.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 16);
+}
+
 /** "20261215-190520" (UTC) → a local date. */
 export function releaseDate(id: string) {
   const m = id.match(/^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/);

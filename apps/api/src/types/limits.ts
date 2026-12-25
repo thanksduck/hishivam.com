@@ -47,10 +47,16 @@ export const LIMITS = {
     points: { items: 10, each: 500 },
     tags: { items: 16, each: 40 },
   },
+  post: {
+    title: 110,
+    description: 200,
+    body: 100_000,
+    tags: { items: 8, each: 30 },
+  },
   skillGroup: { title: 60, cmd: 24, items: { items: 40, each: 40 } },
 } as const;
 
-/** `/projects/<slug>/`: lowercase words joined by hyphens. Same rule as the public route. */
+/** `/projects/<slug>/` and `/blog/<slug>/`: lowercase words joined by hyphens. Same rule as the public route. */
 export const SLUG_PATTERN = "^[a-z0-9]+(?:-[a-z0-9]+)*$";
 export const SLUG_MAX = 64;
 /** A skill group's fake shell command (`api`, `data-stores`). */

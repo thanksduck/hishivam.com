@@ -2,6 +2,7 @@ import { createApp } from "./app";
 import { openDb } from "./db";
 import { DB_PATH, PORT } from "./env";
 import { builder } from "./lib/builder";
+import { postScheduler } from "./lib/scheduler";
 
 const app = (await createApp(openDb())).listen({
   port: PORT,
@@ -13,3 +14,4 @@ console.info(`hishivam-api on http://127.0.0.1:${PORT} (db ${DB_PATH})`);
 export type Server = typeof app;
 
 await builder.ensureLive();
+postScheduler.start();

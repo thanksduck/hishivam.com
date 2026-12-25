@@ -9,6 +9,7 @@
     "check": "biome check .",
     "check:fix": "biome check --write .",
     "format": "biome format --write .",
+    "dev:drafts": "CONTENT_URL=http://127.0.0.1:4380/internal/preview-snapshot bun run --cwd apps/site dev",
     "dev:api": "bun run --cwd apps/api dev",
     "dev:admin": "bun run --cwd apps/admin dev",
     "test": "bun run --if-present --workspaces test",

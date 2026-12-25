@@ -3,8 +3,13 @@ import Elysia, { t } from "elysia";
 import { ADMIN_LOGIN_TOKEN, BUILD_TOKEN, IS_PROD } from "$/env";
 import { builder } from "$/lib/builder";
 import { AppError } from "$/lib/errors";
-import { adminLoginService, contentService } from "$/lib/services";
+import {
+  adminLoginService,
+  contentAdminService,
+  contentService,
+} from "$/lib/services";
 import { ok } from "$/lib/utils";
+import { postCreateBody } from "$/lib/validations";
 
 const tokenOk = (token: string, header: string | null) => {
   if (!token) return !IS_PROD; // dev without a token: open; prod without one: closed
@@ -54,7 +59,18 @@ export const internalController = new Elysia({
     },
     { query: buildQuery },
   )
-  .get("/builds", () => ok(builder.history()));
+  .get("/builds", () => ok(builder.history()))
+  /** Add a post as a draft (src/db/scripts/import-posts.ts). */
+  .post(
+    "/posts",
+    async ({ body }) => {
+      await contentAdminService.createPost(body);
+      return ok({ slug: body.slug }, "Draft created");
+    },
+    { body: postCreateBody },
+  )
+  /** For `CONTENT_URL=… bun run dev`: the site with its unpublished posts. Never what the builder uses. */
+  .get("/preview-snapshot", () => ok(contentService.previewSnapshot()));
 
 const nonceParams = t.Object({
   nonce: t.String({

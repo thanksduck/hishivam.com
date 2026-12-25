@@ -3,6 +3,7 @@ import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
 import type { DB } from "$/db";
 import {
   experienceTable,
+  postsTable,
   profileLinksTable,
   profileTable,
   projectsTable,
@@ -13,13 +14,16 @@ import { AppError } from "$/lib/errors";
 import type {
   ExperienceBody,
   LinkBody,
+  PostCreateBody,
+  PostStatusBody,
+  PostUpdateBody,
   ProfileBody,
   ProjectCreateBody,
   ProjectUpdateBody,
   SkillGroupBody,
 } from "$/lib/validations";
 import type { ContentStatus } from "$/types/content";
-import { contentService } from "./content-service";
+import { contentService, isLive } from "./content-service";
 
 type IdTable = SQLiteTable & { id: SQLiteColumn; sort: SQLiteColumn };
 type Row = { id: number; sort: number };
@@ -46,10 +50,14 @@ const nextSort = (rows: { sort: number }[]) =>
  * (`contentService.reload()`), then a debounced site build is queued. Checks run against memory.
  */
 class ContentAdminService {
-  async #commit<T>(reason: string, write: (db: DB) => T): Promise<T> {
+  async #commit<T>(
+    reason: string,
+    write: (db: DB) => T,
+    build = true,
+  ): Promise<T> {
     const result = write(contentService.db);
     await contentService.reload();
-    builder.queue(reason);
+    if (build) builder.queue(reason);
     return result;
   }
 
@@ -334,6 +342,84 @@ class ContentAdminService {
             .run();
         });
       }),
+    );
+  }
+
+  // ── posts (keyed by slug) ────────────────────────────────────────────
+  // A write that changes nothing public builds nothing: drafts can be saved freely.
+
+  post(slug: string) {
+    const p = contentService.admin().posts.find((x) => x.slug === slug);
+    if (!p) throw new AppError(404, "No such post.");
+    return p;
+  }
+
+  #projectExists(slug: string | null) {
+    if (slug && !contentService.admin().projects.some((p) => p.slug === slug))
+      throw new AppError(409, `There is no project ${slug}.`);
+  }
+
+  /** New posts start as drafts: nothing goes public until published. */
+  createPost(body: PostCreateBody) {
+    this.#projectExists(body.projectSlug);
+    if (contentService.admin().posts.some((p) => p.slug === body.slug))
+      throw new AppError(409, `A post already uses /blog/${body.slug}/.`);
+    return this.#commit(
+      `post added: ${body.slug}`,
+      (db) =>
+        db
+          .insert(postsTable)
+          .values({ ...body, status: "draft" })
+          .run(),
+      false,
+    );
+  }
+
+  updatePost(slug: string, body: PostUpdateBody) {
+    const p = this.post(slug);
+    this.#projectExists(body.projectSlug);
+    return this.#commit(
+      `post edited: ${slug}`,
+      (db) =>
+        db.update(postsTable).set(body).where(eq(postsTable.slug, slug)).run(),
+      isLive(p),
+    );
+  }
+
+  /** Republishing a post keeps its first date unless a new one is given. */
+  async setPostStatus(slug: string, { status, publishAt }: PostStatusBody) {
+    const p = this.post(slug);
+    const now = new Date();
+    const at =
+      status !== "published"
+        ? p.publishAt
+        : publishAt
+          ? new Date(publishAt)
+          : p.publishAt && p.publishAt <= now
+            ? p.publishAt
+            : now;
+    const next = { status, publishAt: at };
+    await this.#commit(
+      `post ${slug}: ${p.status} → ${status}`,
+      (db) =>
+        db.update(postsTable).set(next).where(eq(postsTable.slug, slug)).run(),
+      isLive(p) || isLive(next),
+    );
+    return next;
+  }
+
+  /** A live post has a public URL and a scheduled one is about to: unpublish first. */
+  removePost(slug: string) {
+    const p = this.post(slug);
+    if (p.status === "published")
+      throw new AppError(
+        409,
+        "Unpublish or archive the post before deleting it.",
+      );
+    return this.#commit(
+      `post deleted: ${slug}`,
+      (db) => db.delete(postsTable).where(eq(postsTable.slug, slug)).run(),
+      false,
     );
   }
 }

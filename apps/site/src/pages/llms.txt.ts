@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
 import { experience } from "@/data/experience";
+import { faqs } from "@/data/faq";
+import { posts } from "@/data/posts";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { skillGroups } from "@/data/skills";
@@ -17,6 +19,8 @@ export const GET: APIRoute = ({ site }) => {
 ${profile.about.join("\n\n")}
 
 - Website: ${url("/")}
+- About and FAQ: ${url("/about/")}
+- Full version of this file: ${url("/llms-full.txt")}
 - Email: ${profile.email}
 - Profiles: ${profile.socials.map((s) => `[${s.label}](${s.href})`).join(", ")}
 - Education: ${profile.education.degree}, ${profile.education.school}
@@ -32,11 +36,23 @@ ${projects
   )
   .join("\n")}
 
-## Experience
+${
+  posts.length
+    ? `## Blog\n\n${posts
+        .map(
+          (p) => `- [${p.title}](${url(`/blog/${p.slug}/`)}): ${p.description}`,
+        )
+        .join("\n")}\n\n`
+    : ""
+}## Experience
 
 ${experience
   .map((r) => `- ${r.role}, ${r.company} (${r.place}, ${r.period})`)
   .join("\n")}
+
+## Questions
+
+${faqs.map((f) => `- ${f.q} ${f.a}`).join("\n")}
 
 ## Skills
 

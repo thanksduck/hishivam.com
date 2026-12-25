@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Link2,
   MonitorSmartphone,
+  PenLine,
   UserRound,
 } from "lucide-react";
 import type { FileRouteTypes } from "@/routeTree.gen";
@@ -38,6 +39,7 @@ export const menu: MenuItem[] = [
     path: "/projects",
     tab: true,
   },
+  { id: "posts", label: "Posts", icon: PenLine, path: "/posts" },
   {
     id: "profile",
     label: "Profile",

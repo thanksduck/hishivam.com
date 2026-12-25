@@ -1,0 +1,119 @@
+---
+import { experience } from "@/data/experience";
+import { faqs } from "@/data/faq";
+import { place, profile } from "@/data/profile";
+import { credit, projects } from "@/data/projects";
+import { skillGroups } from "@/data/skills";
+import Base from "@/layouts/Base.astro";
+
+const site = Astro.site!.toString();
+const url = new URL("/about/", site).toString();
+const facts = [
+  ["Name", profile.name],
+  ["Role", profile.title],
+  ["Location", [place.city, place.region, place.country].join(", ")],
+  ["Education", `${profile.education.degree}, ${profile.education.school}`],
+];
+const ld = [
+  {
+    "@type": "AboutPage",
+    "@id": `${url}#page`,
+    url,
+    name: `About ${profile.name}`,
+    isPartOf: { "@id": `${site}#website` },
+    mainEntity: { "@id": `${site}#person` },
+  },
+  {
+    "@type": "FAQPage",
+    "@id": `${url}#faq`,
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+const link = "underline decoration-accent underline-offset-4";
+---
+
+<Base title={`About ${profile.name} · ${profile.title}`} description={faqs[0].a} ld={ld}>
+  <article class="container-x pt-28 pb-24 sm:pt-36">
+    <p data-hero-fade class="label">// about</p>
+    <h1 data-wipe class="mt-5 font-display text-[clamp(2.6rem,8vw,6.5rem)] font-bold leading-[0.95] tracking-[-0.04em]">
+      <span class="wipe"><span class="wipe-text">{profile.name}</span><span class="wipe-block" aria-hidden="true"></span></span>
+    </h1>
+
+    <div class="mt-12 grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-20">
+      <div class="max-w-3xl space-y-5 text-[clamp(1.05rem,1.7vw,1.3rem)] leading-relaxed">
+        {profile.about.map((p) => <p>{p}</p>)}
+      </div>
+      <dl class="self-start rounded-2xl border border-line bg-surface p-6">
+        {
+          facts.map(([k, v]) => (
+            <div class="mb-5">
+              <dt class="label">{k}</dt>
+              <dd class="mt-1">{v}</dd>
+            </div>
+          ))
+        }
+        <dt class="label">Profiles</dt>
+        <dd class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+          {profile.socials.map((s) => <a href={s.href} target="_blank" rel="me noopener" class={link}>{s.label}</a>)}
+        </dd>
+      </dl>
+    </div>
+
+    <h2 class="mt-20 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Projects</h2>
+    <ul class="mt-6 grid gap-x-12 md:grid-cols-2">
+      {
+        projects.map((p) => (
+          <li class="border-t border-line py-5">
+            <a href={`/projects/${p.slug}/`} class={`font-display text-xl font-semibold ${link}`}>{p.title}</a>
+            <p class="mt-2 text-muted">{p.summary} {credit(p)}.</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2 class="mt-20 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Experience</h2>
+    <ul class="mt-6">
+      {
+        experience.map((r) => (
+          <li class="border-t border-line py-5">
+            <h3 class="font-display text-xl font-semibold">{r.role}, {r.company}</h3>
+            <p class="mt-1 font-mono text-xs text-muted">{r.place} · {r.period}</p>
+            <ul class="mt-3 list-disc space-y-1 pl-5 text-muted">
+              {r.points.map((x) => <li>{x}</li>)}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2 class="mt-20 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Skills</h2>
+    <dl class="mt-6 grid gap-x-12 md:grid-cols-2">
+      {
+        skillGroups.map((g) => (
+          <div class="border-t border-line py-5">
+            <dt class="font-semibold">{g.title}</dt>
+            <dd class="mt-1 text-muted">{g.items.join(", ")}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <h2 id="faq" class="mt-20 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Questions</h2>
+    <div class="mt-6 max-w-3xl">
+      {
+        faqs.map((f) => (
+          <section class="border-t border-line py-5">
+            <h3 class="font-display text-xl font-semibold">{f.q}</h3>
+            <p class="mt-2 text-muted">{f.a}</p>
+          </section>
+        ))
+      }
+    </div>
+
+    <a href={`mailto:${profile.email}`} class="btn btn-primary mt-10"><span>{profile.email}</span><span class="arrow">→</span></a>
+  </article>
+</Base>

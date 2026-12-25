@@ -16,6 +16,7 @@ Everything behind **hishivam.com**, Shivam Shukla's site, in one Bun workspace.
 bun install
 bun run dev      # the site, http://localhost:4322
 bun run dev:api  # the API, http://localhost:4380/api/v1/public/snapshot
+bun run dev:drafts  # the site with unpublished posts, from the local API
 bun run test     # API tests (in-memory SQLite)
 bun run build    # every workspace; the site lands in apps/site/dist
 bun run check    # Biome over the whole repo

@@ -1,0 +1,77 @@
+/* A blog post's body: HTML rendered from Markdown, so there are no utility classes on it. */
+.post {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+
+  > * + * {
+    margin-top: 1.25em;
+  }
+  h2,
+  h3 {
+    scroll-margin-top: 6rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    margin-top: 2.2em;
+    font-size: 1.75rem;
+  }
+  h3 {
+    margin-top: 1.8em;
+    font-size: 1.3rem;
+  }
+  a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 4px;
+  }
+  ul,
+  ol {
+    padding-left: 1.4em;
+    list-style: disc;
+  }
+  ol {
+    list-style: decimal;
+  }
+  li + li {
+    margin-top: 0.4em;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+  :not(pre) > code {
+    border-radius: 0.35em;
+    background: var(--surface-2);
+    padding: 0.15em 0.4em;
+  }
+  pre {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+    padding: 1.1rem 1.25rem;
+    line-height: 1.6;
+    overflow-wrap: normal;
+  }
+  pre span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
+  }
+  table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  th,
+  td {
+    border-bottom: 1px solid var(--line);
+    padding: 0.6rem 1.25rem 0.6rem 0;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: normal;
+  }
+}

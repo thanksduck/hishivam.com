@@ -1,7 +1,14 @@
 ---
 import { Image } from "astro:assets";
 import ProjectCover from "@/components/ProjectCover.astro";
-import { projects, screenshot } from "@/data/projects";
+import { postDate, posts } from "@/data/posts";
+import {
+  credit,
+  isAuthor,
+  ogCard,
+  projects,
+  screenshot,
+} from "@/data/projects";
 import Base from "@/layouts/Base.astro";
 
 export function getStaticPaths() {
@@ -13,10 +20,14 @@ export function getStaticPaths() {
 
 const { project: p, next, index } = Astro.props;
 const phone = screenshot(p.phone?.image);
+const writing = posts.filter((x) => x.projectSlug === p.slug);
 
-// Apps with a store listing are SoftwareApplications authored by the site's Person,
-// which ties the app's own site and store pages to Shivam's entity.
+// Every project is a node tied to the site's Person, which joins the product's own site and store
+// pages to Shivam's entity. Apps with a store listing are SoftwareApplications.
 const site = Astro.site!.toString();
+const url = new URL(`/projects/${p.slug}/`, site).toString();
+const card = ogCard(p.slug);
+const person = { "@id": `${site}#person` };
 const stores = p.links.filter((l) =>
   /play\.google|apps\.apple|testflight/.test(l.href),
 );
@@ -24,30 +35,36 @@ const os = [
   stores.some((l) => l.href.includes("play.google")) && "Android",
   stores.some((l) => /apps\.apple|testflight/.test(l.href)) && "iOS",
 ].filter(Boolean);
-const ld = stores.length
-  ? [
-      {
-        "@type": "SoftwareApplication",
-        "@id": `${new URL(`/projects/${p.slug}/`, site)}#app`,
-        name: p.title,
-        description: p.summary,
-        applicationCategory: p.appCategory,
-        operatingSystem: [...os, "Web"].join(", "),
-        url: p.links[0]?.href,
-        sameAs: p.links.map((l) => l.href),
-        offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
-        ...(p.role.startsWith("Founder")
-          ? { author: { "@id": `${site}#person` } }
-          : { contributor: { "@id": `${site}#person` } }),
-      },
-    ]
-  : [];
+const ld = [
+  {
+    "@type": stores.length ? "SoftwareApplication" : "CreativeWork",
+    "@id": `${url}#app`,
+    name: p.title,
+    description: p.summary,
+    url: p.links[0]?.href ?? url,
+    mainEntityOfPage: url,
+    ...(card && { image: new URL(card, site).toString() }),
+    ...(p.links.length && { sameAs: p.links.map((l) => l.href) }),
+    ...(isAuthor(p) ? { author: person } : { contributor: person }),
+    ...(stores.length && {
+      applicationCategory: p.appCategory,
+      operatingSystem: [...os, "Web"].join(", "),
+      offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+    }),
+  },
+];
 ---
 
-<Base title={`${p.title} · Shivam Shukla · Hi Shivam`} description={p.summary} ld={ld}>
+<Base
+  title={`${p.title} · ${credit(p)}`}
+  description={`${p.summary} ${credit(p)}.`}
+  image={card}
+  imageAlt={`${p.title}: ${p.summary}`}
+  ld={ld}
+>
   <article class="pt-28 pb-10 sm:pt-36" style={`--cv:${p.accent}`}>
     <div class="container-x">
-      <a href="/#projects" data-hero-fade class="inline-flex items-center gap-2 font-mono text-xs text-muted hover:text-fg">
+      <a href="/projects/" data-hero-fade class="inline-flex items-center gap-2 font-mono text-xs text-muted hover:text-fg">
         <span>←</span> cd ../projects
       </a>
 
@@ -96,6 +113,22 @@ const ld = stores.length
               ))
             }
           </ul>
+
+          {
+            writing.length > 0 && (
+              <>
+                <h2 class="mt-14 font-display text-2xl font-semibold tracking-tight">How it's built</h2>
+                <ul class="mt-4">
+                  {writing.map((x) => (
+                    <li class="border-t border-line py-4">
+                      <a href={`/blog/${x.slug}/`} class="font-semibold underline decoration-[var(--cv)] underline-offset-4">{x.title}</a>
+                      <p class="mt-1 font-mono text-xs text-muted">{postDate(x.publishedAt)}</p>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )
+          }
         </div>
 
         <aside class="lg:sticky lg:top-28 lg:self-start">

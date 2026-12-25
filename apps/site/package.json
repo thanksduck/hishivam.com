@@ -9,6 +9,7 @@
     "og": "bun scripts/og.mjs"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.3",
     "@astrojs/react": "^7.0.0",
     "@astrojs/sitemap": "^3.7.4",
     "@hishivam/config": "workspace:*",

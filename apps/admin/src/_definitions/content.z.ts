@@ -14,6 +14,7 @@ const P = LIMITS.profile;
 const R = LIMITS.project;
 const E = LIMITS.experience;
 const S = LIMITS.skillGroup;
+const B = LIMITS.post;
 
 export const zLink = z.object({
   label: zStr(LIMITS.link.label, "A label"),
@@ -116,6 +117,24 @@ export const projectFields = {
 export const zProjectValues = z.object(projectFields);
 export type ProjectValues = z.infer<typeof zProjectValues>;
 export const zStatus = z.enum(contentStatuses);
+
+/** `projectSlug` is "" for no project (null in the payload). */
+export const postFields = {
+  slug: zSlug,
+  title: zStr(B.title, "The title"),
+  description: zStr(B.description, "The description"),
+  body: zStr(B.body, "The post"),
+  tags: zList(B.tags),
+  projectSlug: z.union([z.literal(""), zSlug]),
+};
+export const zPostValues = z.object(postFields);
+export type PostValues = z.infer<typeof zPostValues>;
+
+/** The value of <input type="datetime-local">, in the browser's time zone. */
+export const zFutureDateTime = z
+  .string()
+  .min(1, "Pick a date and time.")
+  .refine((v) => new Date(v).getTime() > Date.now(), "Pick a time to come.");
 
 export const experienceFields = {
   company: zStr(E.company, "The company"),

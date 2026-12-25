@@ -53,6 +53,7 @@ async function fromSeed(): Promise<Snapshot> {
     projects: seed.projects.map((p: object) => ({ ...nulls, ...p })),
     experience: ids(seed.experience).map((r) => ({ current: false, ...r })),
     skillGroups: ids(seed.skillGroups),
+    posts: [],
     updatedAt: new Date().toISOString(),
   } as Snapshot;
 }
@@ -65,6 +66,7 @@ console.info(
 export const content = snapshot;
 export type {
   Experience,
+  Post,
   Profile,
   Project,
   SkillGroup,

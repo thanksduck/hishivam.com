@@ -1,0 +1,61 @@
+---
+import { postDate, posts } from "@/data/posts";
+import { profile } from "@/data/profile";
+import Base from "@/layouts/Base.astro";
+
+// A rest route, so /blog/ exists only once there is a post to list (an empty page would be indexed).
+export function getStaticPaths() {
+  return posts.length ? [{ params: { index: undefined } }] : [];
+}
+
+const site = Astro.site!.toString();
+const url = new URL("/blog/", site).toString();
+const person = { "@id": `${site}#person` };
+const ld = [
+  {
+    "@type": "Blog",
+    "@id": `${url}#blog`,
+    url,
+    name: `${profile.name}: blog`,
+    inLanguage: "en",
+    isPartOf: { "@id": `${site}#website` },
+    author: person,
+    publisher: person,
+    blogPost: posts.map((p) => ({ "@id": `${url}${p.slug}/#article` })),
+  },
+];
+---
+
+<Base
+  title={`Blog · ${profile.name} · ${profile.title}`}
+  description={`Notes by ${profile.name} on building and running products, with the real code: ${posts
+    .slice(0, 2)
+    .map((p) => p.title)
+    .join("; ")}.`}
+  ld={ld}
+>
+  <div class="container-x pt-28 pb-24 sm:pt-36">
+    <p data-hero-fade class="label">// blog</p>
+    <h1 data-wipe class="mt-5 font-display text-[clamp(2.6rem,8vw,6.5rem)] font-bold leading-[0.95] tracking-[-0.04em]">
+      <span class="wipe"><span class="wipe-text">Blog</span><span class="wipe-block" aria-hidden="true"></span></span>
+    </h1>
+    <p class="mt-6 max-w-2xl text-lg text-muted">
+      Problems from my own projects and how I solved them, with the code. Also as <a href="/rss.xml" class="text-fg underline decoration-accent underline-offset-4">RSS</a>.
+    </p>
+    <ul class="mt-12 max-w-4xl">
+      {
+        posts.map((p) => (
+          <li class="border-t border-line py-7">
+            <p class="font-mono text-xs text-muted">
+              <time datetime={p.publishedAt}>{postDate(p.publishedAt)}</time>
+            </p>
+            <h2 class="mt-2 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+              <a href={`/blog/${p.slug}/`} class="transition-colors hover:text-accent">{p.title}</a>
+            </h2>
+            <p class="mt-2 text-muted">{p.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

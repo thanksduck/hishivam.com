@@ -18,6 +18,9 @@ helpers (`screenshot()`, `featured`, `allSkills`). Types come from `@hishivam/ap
   `appCategory` marks an app with a store listing: its page gets `SoftwareApplication` JSON-LD tied to `#person`.
   `role` says what Shivam did; a role starting with "Founder" makes him `author`, anything else `contributor`.
   Renaming a slug needs a 301 in `deploy/nginx/hishivam.com.conf`.
+- Posts: `data/posts.ts` holds the live ones, newest first, and `renderMarkdown()`. `/blog/`, its nav link and
+  the feed links appear only once a post is live. A post with a project links to its case study and uses its share card;
+  the project page links back. `bun run dev:drafts` shows unpublished posts too (needs `bun run dev:api`).
 - Socials are direct profile URLs: they feed JSON-LD `sameAs`.
 
 Production builds run on the server (`apps/api/src/lib/builder`, under Bun: `bun --bun run build`); code reaches
@@ -26,7 +29,10 @@ it through `bun run deploy` (see docs/ci-cd.md).
 SEO wiring: `layouts/Base.astro` builds the `WebSite` / `Person` / `ProfilePage` / `BreadcrumbList` graph; pages
 add nodes with the `ld` prop. `pages/llms.txt.ts` renders `/llms.txt` from the same data. The brand name and
 aliases (`siteName`, `aliases` on the profile) feed `<title>`, `og:site_name` and the JSON-LD. The social card
-is `public/og.png`, drawn by `scripts/og.mjs` (`bun run og` from the root).
+is `public/og.png`, plus one `public/og/<slug>.jpg` per project, all drawn by `scripts/og.mjs` (`bun run og` from the
+root, on a Mac, then commit); a project without a card falls back to `og.png`. `data/faq.ts` feeds the questions on
+`/about/`, their `FAQPage` JSON-LD, `/llms.txt` and `/llms-full.txt`. Every location comes from `place` in
+`data/profile.ts`, parsed from the profile's "City, Region · Country".
 
 ## Animation map (`src/lib/fx/`)
 
