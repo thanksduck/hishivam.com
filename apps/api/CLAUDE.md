@@ -63,7 +63,7 @@ src/
 - A slug is fixed once created. A live or scheduled post must be unpublished or archived before it can be deleted.
 - The repo is public: keep unpublished posts out of git. `apps/api/data/drafts/*.md` is ignored; the frontmatter is
   `title`, `description`, `tags`, `project` (a project slug), the file name is the slug, sections start at `##`.
-  Import them as drafts with `bun run --cwd apps/api posts:import data/drafts/*.md` (dev API running; `API_ORIGIN` and
+  Import them as drafts with `bun run --cwd apps/api posts:import $PWD/apps/api/data/drafts/*.md` (dev API running; `API_ORIGIN` and
   `BUILD_TOKEN` pick another server), then read them in the site's design with `bun run dev:drafts`.
 
 ## Endpoints
