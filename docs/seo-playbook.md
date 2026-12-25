@@ -2,7 +2,7 @@
 
 Search engines and AI models don't rank names, they rank **entities**: one thing with an id, facts and
 links to other things. Today "Shivam Shukla" is thousands of people. The work is to make one of them
-unmistakable: *the* Shivam Shukla who builds SpentOwl and MyAstaLife, lives in Ludhiana and owns hishivam.com.
+unmistakable: *the* Shivam Shukla who builds SpentOwl and MyAstaLife, is from Phagwara, based in Chandigarh, and owns hishivam.com.
 
 Three ideas carry almost everything below:
 
@@ -114,7 +114,7 @@ in JSON-LD `image` too.)
 
 ## 2. Profiles that make the entity real (do once)
 
-Every profile below should say **Shivam Shukla**, **Ludhiana**, **product engineer**, and link to
+Every profile below should say **Shivam Shukla**, **from Phagwara, based in Chandigarh, Punjab, India**, **product engineer**, and link to
 `https://hishivam.com/`. Then list each profile in hishivam.com's `sameAs` (`profile.ts → socials`).
 
 - LinkedIn (full name, headline, website field, projects section linking SpentOwl)
@@ -150,7 +150,7 @@ them to one site. Win the searches people actually make about *you* and *your wo
 
 | Tier | Queries | Page that should win |
 | --- | --- | --- |
-| Name | shivam shukla, shivam shukla developer, shivam shukla ludhiana, shivam shukla gndec | `/` |
+| Name | shivam shukla, shivam shukla developer, shivam shukla chandigarh, shivam shukla gndec | `/` |
 | Name + skill | shivam shukla backend engineer, shivam shukla bun elysia, shivam shukla react native | `/`, blog |
 | Products | spentowl, spentowl app, spentowl expense tracker, spentowl developer | spentowl.com, `/projects/spentowl/` |
 | Long tail (blog) | "elysia drizzle sqlite in memory", "expo offline outbox sync", "telegram login elysia", "bun self-hosted deploy tailscale" | `/blog/<slug>/` |

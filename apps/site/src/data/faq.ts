@@ -1,5 +1,5 @@
 import { experience } from "./experience";
-import { place, profile } from "./profile";
+import { fromBased, profile } from "./profile";
 import { projects } from "./projects";
 import { allSkills } from "./skills";
 
@@ -20,7 +20,7 @@ const jobs = experience
 export const faqs: Faq[] = [
   {
     q: `Who is ${name}?`,
-    a: `${name} is a product engineer (backend & AI) based in ${place.city}, ${place.country}, who designs, builds and runs whole products: typed Bun + Elysia backends, web apps, iPhone and Android apps, and AI features.`,
+    a: `${name} is a product engineer (backend & AI) ${fromBased}, who designs, builds and runs whole products: typed Bun + Elysia backends, web apps, iPhone and Android apps, and AI features.`,
   },
   ...(spentowl
     ? [

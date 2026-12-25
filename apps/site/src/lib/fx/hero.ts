@@ -169,7 +169,7 @@ export function heroScrollOut() {
     .to(canvas, { scale: 1.15, opacity: 0.2, ease: "none" }, 0);
 }
 
-/** Local time in Ludhiana. */
+/** Local time in India. */
 export function liveClock() {
   const el = $("[data-clock]");
   if (!el) return;

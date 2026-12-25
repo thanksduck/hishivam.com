@@ -1,12 +1,12 @@
 ---
 import ProjectCover from "@/components/ProjectCover.astro";
+import { pageMeta } from "@/data/meta";
 import { profile } from "@/data/profile";
 import { credit, projects } from "@/data/projects";
 import Base from "@/layouts/Base.astro";
 
 const site = Astro.site!.toString();
 const url = new URL("/projects/", site).toString();
-const names = projects.slice(0, 4).map((p) => p.title);
 const ld = [
   {
     "@type": "CollectionPage",
@@ -30,7 +30,7 @@ const ld = [
 
 <Base
   title={`Projects by ${profile.name} · ${profile.title}`}
-  description={`${projects.length} projects by ${profile.name}: ${names.join(", ")} and more. What each one does, the stack behind it and the role played.`}
+  description={pageMeta.projects}
   ld={ld}
 >
   <div class="container-x pt-28 pb-24 sm:pt-36">

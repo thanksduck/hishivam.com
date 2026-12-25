@@ -1,6 +1,6 @@
 ---
 import SectionHeading from "@/components/SectionHeading.astro";
-import { profile } from "@/data/profile";
+import { profile, facts as profileFacts } from "@/data/profile";
 
 const highlights = [
   "Backend & AI Engineer",
@@ -12,7 +12,7 @@ const highlights = [
 const mark = (s: string) =>
   highlights.reduce((acc, h) => acc.replace(h, `<mark data-hl>${h}</mark>`), s);
 
-const facts = Object.entries(profile.facts);
+const facts = Object.entries(profileFacts);
 ---
 
 <section id="about" data-section="about" class="relative py-24 md:py-36">

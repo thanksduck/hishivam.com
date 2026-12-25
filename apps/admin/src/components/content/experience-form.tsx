@@ -80,7 +80,7 @@ export function ExperienceForm({ row }: { row?: ExperienceRow }) {
               <x.TextField
                 label="Place"
                 required
-                placeholder="Ludhiana · Remote"
+                placeholder="Chandigarh · Remote"
               />
             )}
           </form.AppField>

@@ -7,3 +7,15 @@ export const profile = content.profile;
 const [area = "", country = ""] = profile.location.split(" · ");
 const [city = "", region = ""] = area.split(", ");
 export const place = { city, region, country };
+
+/** Hometown; the profile's location is the current base. */
+const hometown = "Phagwara";
+/** The one wording for location, everywhere on the site. */
+export const fromBased = `from ${hometown}, based in ${city}, ${region}, ${country}`;
+/** facts.json on the home page, with that wording. */
+export const facts = { ...profile.facts, location: fromBased };
+/** The hero's small stat cell: short enough for one line on a phone. */
+export const hero = {
+  label: "from → based in",
+  value: `${hometown} → ${city}`,
+};

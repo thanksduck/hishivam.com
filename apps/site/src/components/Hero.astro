@@ -1,9 +1,9 @@
 ---
-import { profile } from "@/data/profile";
+import { hero, profile } from "@/data/profile";
 import { allSkills } from "@/data/skills";
 
 const meta = [
-  { k: "based in", v: "Ludhiana, IN" },
+  { k: hero.label, v: hero.value },
   { k: "focus", v: profile.facts.specialization },
   { k: "core", v: allSkills.slice(0, 3).join(" · ") },
   { k: "local time", v: "--:--", clock: true },

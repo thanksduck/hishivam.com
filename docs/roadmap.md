@@ -12,7 +12,7 @@ Decisions so far (2026-12-15):
   `current` symlink, so a publish or a scheduled post goes live in seconds, at the exact minute.
 - Admin login: **Telegram** (allowlisted Telegram user ids only), same flow as arbilens.
 - ArbiLens is only a code reference (site studio, layout). It never appears on the site.
-- Target queries: own **"Shivam Shukla"** + modifiers (backend engineer, Ludhiana, Bun/Elysia, SpentOwl,
+- Target queries: own **"Shivam Shukla"** + modifiers (backend engineer, Chandigarh, Phagwara, Bun/Elysia, SpentOwl,
   MyAstaLife). "Hi Shivam" stays the brand name but is not a ranking target.
 
 ## Monorepo layout (target)

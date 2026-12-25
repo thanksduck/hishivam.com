@@ -20,7 +20,7 @@
       "iOS & Android App Builder",
       "Self-hosted Infra"
     ],
-    "location": "Ludhiana, Punjab · India",
+    "location": "Chandigarh, Punjab · India",
     "tagline": "Passionate developer. Problem solver. Continuous learner.",
     "summary": "I design, build and run whole products: typed Bun + Elysia backends, web apps, iPhone and Android apps, AI features and the servers they run on.",
     "email": "mail@hishivam.com",
@@ -30,7 +30,7 @@
       "href": "https://x.com/sivm99"
     },
     "about": [
-      "Hi, I'm Shivam. Shivam Shukla, a product engineer from Ludhiana, Punjab, India. I take a product from the first schema to the store listing and make the calls in between: architecture, data model, security, hosting and what ships first.",
+      "Hi, I'm Shivam. Shivam Shukla, a product engineer from Phagwara, based in Chandigarh, Punjab, India. I take a product from the first schema to the store listing and make the calls in between: architecture, data model, security, hosting and what ships first.",
       "My own app SpentOwl is live on Google Play, in TestFlight beta on iPhone and on the web, and I build the backend behind MyAstaLife on the App Store and Play Store. Under them: typed Bun + Elysia APIs, PostgreSQL and SQLite with Drizzle, passkeys and Telegram sign-in, offline-first sync, AI agents and RAG, and a self-hosted server with push-to-deploy CI.",
       "When I'm not coding, I'm exploring new tech, contributing to open source, or sharing what I learn with the developer community."
     ],
@@ -42,7 +42,7 @@
       "Documentation for future me"
     ],
     "facts": {
-      "location": "Ludhiana, Punjab, India",
+      "location": "Chandigarh, Punjab, India",
       "education": "GNDEC Ludhiana",
       "specialization": "Products · Backend · AI",
       "website": "hishivam.com",

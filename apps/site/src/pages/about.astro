@@ -1,7 +1,8 @@
 ---
 import { experience } from "@/data/experience";
 import { faqs } from "@/data/faq";
-import { place, profile } from "@/data/profile";
+import { pageMeta } from "@/data/meta";
+import { fromBased, profile } from "@/data/profile";
 import { credit, projects } from "@/data/projects";
 import { skillGroups } from "@/data/skills";
 import Base from "@/layouts/Base.astro";
@@ -11,7 +12,7 @@ const url = new URL("/about/", site).toString();
 const facts = [
   ["Name", profile.name],
   ["Role", profile.title],
-  ["Location", [place.city, place.region, place.country].join(", ")],
+  ["Location", fromBased.replace(/^f/, "F")],
   ["Education", `${profile.education.degree}, ${profile.education.school}`],
 ];
 const ld = [
@@ -36,7 +37,7 @@ const ld = [
 const link = "underline decoration-accent underline-offset-4";
 ---
 
-<Base title={`About ${profile.name} · ${profile.title}`} description={faqs[0].a} ld={ld}>
+<Base title={`About ${profile.name} · ${profile.title}`} description={pageMeta.about} ld={ld}>
   <article class="container-x pt-28 pb-24 sm:pt-36">
     <p data-hero-fade class="label">// about</p>
     <h1 data-wipe class="mt-5 font-display text-[clamp(2.6rem,8vw,6.5rem)] font-bold leading-[0.95] tracking-[-0.04em]">

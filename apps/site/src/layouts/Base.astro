@@ -4,8 +4,9 @@ import Footer from "@/components/Footer.astro";
 import Cursor from "@/components/islands/Cursor";
 import Nav from "@/components/Nav.astro";
 import { experience } from "@/data/experience";
+import { pageMeta } from "@/data/meta";
 import { posts } from "@/data/posts";
-import { place, profile } from "@/data/profile";
+import { fromBased, place, profile } from "@/data/profile";
 import "@/styles/global.css";
 
 type Props = {
@@ -23,7 +24,7 @@ type Props = {
 
 const {
   title = `${profile.name} · ${profile.siteName} · ${profile.title}`,
-  description = `Hi, I'm Shivam Shukla, a product engineer from ${place.city}, ${place.country}. ${profile.summary}`,
+  description = pageMeta.home,
   noindex = false,
   image = "/og.png",
   imageAlt = `${profile.siteName}: ${profile.name}, ${profile.title}`,
@@ -57,7 +58,7 @@ const graph: Record<string, unknown>[] = [
     familyName: profile.lastName,
     alternateName: profile.aliases.filter((a) => a !== profile.name),
     jobTitle: profile.title,
-    description: profile.summary,
+    description: `Product engineer ${fromBased}. ${profile.summary}`,
     url: site,
     image: new URL("/og.png", Astro.site).toString(),
     email: `mailto:${profile.email}`,

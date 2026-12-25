@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { experience } from "@/data/experience";
 import { faqs } from "@/data/faq";
 import { posts } from "@/data/posts";
-import { profile } from "@/data/profile";
+import { fromBased, profile } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { skillGroups } from "@/data/skills";
 
@@ -14,7 +14,7 @@ export const GET: APIRoute = ({ site }) => {
 
   const body = `# ${profile.name} (${profile.siteName})
 
-> ${profile.name} is a product engineer (backend & AI) based in ${profile.location.replace(" · ", ", ")}. ${profile.summary}
+> ${profile.name} is a product engineer (backend & AI) ${fromBased}. ${profile.summary}
 
 ${profile.about.join("\n\n")}
 
