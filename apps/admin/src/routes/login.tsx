@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { z } from "zod";
 import { TelegramLogin } from "@/components/auth/telegram-login";
 import { meQuery } from "@/hooks/use-auth";
+import { lockVault } from "@/lib/vault-session";
 
 /** Only same-app paths: never send someone to another site after sign-in. */
 const zRedirect = z
@@ -15,6 +16,7 @@ const zRedirect = z
 export const Route = createFileRoute("/login")({
   validateSearch: z.object({ redirect: zRedirect }),
   beforeLoad: async ({ context, search }) => {
+    lockVault();
     const me = await context.queryClient
       .ensureQueryData(meQuery)
       .catch(() => null);

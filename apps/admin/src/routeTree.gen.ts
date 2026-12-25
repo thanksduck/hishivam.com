@@ -13,6 +13,8 @@ import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AdminIndexRouteImport } from './routes/_admin/index'
 import { Route as AdminBuildsRouteImport } from './routes/_admin/builds'
+import { Route as AdminFilesRouteImport } from './routes/_admin/files'
+import { Route as AdminGalleryRouteImport } from './routes/_admin/gallery'
 import { Route as AdminLinksRouteImport } from './routes/_admin/links'
 import { Route as AdminProfileRouteImport } from './routes/_admin/profile'
 import { Route as AdminSessionsRouteImport } from './routes/_admin/sessions'
@@ -46,6 +48,16 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminBuildsRoute = AdminBuildsRouteImport.update({
   id: '/builds',
   path: '/builds',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFilesRoute = AdminFilesRouteImport.update({
+  id: '/files',
+  path: '/files',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGalleryRoute = AdminGalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminLinksRoute = AdminLinksRouteImport.update({
@@ -128,6 +140,8 @@ export interface FileRoutesByFullPath {
   '/': typeof AdminIndexRoute
   '/login': typeof LoginRoute
   '/builds': typeof AdminBuildsRoute
+  '/files': typeof AdminFilesRoute
+  '/gallery': typeof AdminGalleryRoute
   '/links': typeof AdminLinksRoute
   '/profile': typeof AdminProfileRoute
   '/sessions': typeof AdminSessionsRoute
@@ -147,6 +161,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/builds': typeof AdminBuildsRoute
+  '/files': typeof AdminFilesRoute
+  '/gallery': typeof AdminGalleryRoute
   '/links': typeof AdminLinksRoute
   '/profile': typeof AdminProfileRoute
   '/sessions': typeof AdminSessionsRoute
@@ -169,6 +185,8 @@ export interface FileRoutesById {
   '/_admin': typeof AdminRouteWithChildren
   '/login': typeof LoginRoute
   '/_admin/builds': typeof AdminBuildsRoute
+  '/_admin/files': typeof AdminFilesRoute
+  '/_admin/gallery': typeof AdminGalleryRoute
   '/_admin/links': typeof AdminLinksRoute
   '/_admin/profile': typeof AdminProfileRoute
   '/_admin/sessions': typeof AdminSessionsRoute
@@ -192,6 +210,8 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/builds'
+    | '/files'
+    | '/gallery'
     | '/links'
     | '/profile'
     | '/sessions'
@@ -211,6 +231,8 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/builds'
+    | '/files'
+    | '/gallery'
     | '/links'
     | '/profile'
     | '/sessions'
@@ -232,6 +254,8 @@ export interface FileRouteTypes {
     | '/_admin'
     | '/login'
     | '/_admin/builds'
+    | '/_admin/files'
+    | '/_admin/gallery'
     | '/_admin/links'
     | '/_admin/profile'
     | '/_admin/sessions'
@@ -283,6 +307,20 @@ declare module '@tanstack/react-router' {
       path: '/builds'
       fullPath: '/builds'
       preLoaderRoute: typeof AdminBuildsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/files': {
+      id: '/_admin/files'
+      path: '/files'
+      fullPath: '/files'
+      preLoaderRoute: typeof AdminFilesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/gallery': {
+      id: '/_admin/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof AdminGalleryRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/links': {
@@ -395,6 +433,8 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminBuildsRoute: typeof AdminBuildsRoute
+  AdminFilesRoute: typeof AdminFilesRoute
+  AdminGalleryRoute: typeof AdminGalleryRoute
   AdminLinksRoute: typeof AdminLinksRoute
   AdminProfileRoute: typeof AdminProfileRoute
   AdminSessionsRoute: typeof AdminSessionsRoute
@@ -415,6 +455,8 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminBuildsRoute: AdminBuildsRoute,
+  AdminFilesRoute: AdminFilesRoute,
+  AdminGalleryRoute: AdminGalleryRoute,
   AdminLinksRoute: AdminLinksRoute,
   AdminProfileRoute: AdminProfileRoute,
   AdminSessionsRoute: AdminSessionsRoute,

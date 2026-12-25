@@ -53,8 +53,16 @@ export const LIMITS = {
     body: 100_000,
     tags: { items: 8, each: 30 },
   },
+  /** Bytes per file, characters in a name, photos in all. */
+  gallery: { file: 20_000_000, web: 1_500_000, name: 120, photos: 100 },
+  /** Bytes per file, characters in a name, files in all. Keep nginx's client_max_body_size above it. */
+  files: { file: 100_000_000, name: 200, files: 1000 },
+  vault: { label: 60, passkeys: 10 },
   skillGroup: { title: 60, cmd: 24, items: { items: 40, each: 40 } },
 } as const;
+
+/** What encryption adds to a locked file: a 12-byte IV and a 16-byte tag. */
+export const SEALED_OVERHEAD = 28;
 
 /** `/projects/<slug>/` and `/blog/<slug>/`: lowercase words joined by hyphens. Same rule as the public route. */
 export const SLUG_PATTERN = "^[a-z0-9]+(?:-[a-z0-9]+)*$";

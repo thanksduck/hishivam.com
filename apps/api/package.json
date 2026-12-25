@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate && bun src/db/scripts/bundle-migrations.ts",
     "db:seed": "bun run src/db/scripts/seed.ts",
+    "storage:check": "bun run src/lib/storage/check.ts",
     "posts:import": "bun run src/db/scripts/import-posts.ts"
   },
   "dependencies": {

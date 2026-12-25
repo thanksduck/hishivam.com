@@ -20,3 +20,8 @@ export const CODE_THEMES = {
   light: "github-light-default",
   dark: "github-dark-default",
 } as const;
+
+/** The headshot's fixed public URL (about page, JSON-LD `Person.image`). apps/site/public has the default;
+ * the photo picked in the admin's gallery replaces it in every build. Always PHOTO_SIZE square. */
+export const PHOTO_PATH = "/shivam-shukla.jpg";
+export const PHOTO_SIZE = 800;

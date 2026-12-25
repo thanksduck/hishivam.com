@@ -1,3 +1,4 @@
+import { PHOTO_PATH, PHOTO_SIZE } from "@hishivam/config/app";
 import { content } from "./content";
 
 /** Name, roles, bio, facts, socials: edited in hishivam-api (see ./content.ts). */
@@ -12,8 +13,8 @@ export const place = { city, region, country };
 const hometown = "Phagwara";
 /** The one wording for location, everywhere on the site. */
 export const fromBased = `from ${hometown}, based in ${city}, ${region}, ${country}`;
-/** The headshot: public/ keeps its URL fixed for JSON-LD. Same photo as LinkedIn, GitHub and X. */
-export const photo = { src: "/shivam-shukla.jpg", size: 800 };
+/** The headshot: one fixed URL for the page and JSON-LD; the admin's gallery can replace the file. */
+export const photo = { src: PHOTO_PATH, size: PHOTO_SIZE };
 
 /** facts.json on the home page, with that wording. */
 export const facts = { ...profile.facts, location: fromBased };

@@ -18,6 +18,7 @@
     "deploy:admin": "bash scripts/deploy-admin.sh",
     "api:logs": "ssh root@hishivam journalctl -u hishivam-api -f",
     "api:status": "ssh root@hishivam systemctl status hishivam-api --no-pager",
+    "storage:check": "bun run --cwd apps/api storage:check",
     "og": "bun run --cwd apps/site og"
   },
   "workspaces": {

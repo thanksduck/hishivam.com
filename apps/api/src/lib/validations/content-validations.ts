@@ -156,3 +156,20 @@ export const idOrderBody = t.Object({
 export const slugOrderBody = t.Object({
   slugs: t.Array(slugField, { maxItems: 200 }),
 });
+
+const G = LIMITS.gallery;
+/** Multipart: the photo as picked, and the square JPEG the admin draws from it for the website. */
+export const galleryUploadBody = t.Object({
+  file: t.File({ maxSize: G.file }),
+  web: t.File({ maxSize: G.web }),
+  width: t.Numeric({ minimum: 1, maximum: 30_000, multipleOf: 1 }),
+  height: t.Numeric({ minimum: 1, maximum: 30_000, multipleOf: 1 }),
+});
+export type GalleryUploadBody = typeof galleryUploadBody.static;
+export const galleryFileParams = t.Object({
+  id: t.Numeric({ minimum: 1 }),
+  kind: t.UnionEnum(["original", "web"]),
+});
+export const galleryFileQuery = t.Object({
+  download: t.Optional(t.Literal("1")),
+});

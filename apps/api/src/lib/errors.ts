@@ -4,7 +4,7 @@ import { fail } from "$/lib/utils";
 /** Expected failure: the error handler turns it into `status(code, fail(message))`. */
 export class AppError extends Error {
   constructor(
-    readonly status: 400 | 401 | 403 | 404 | 409 | 422 | 429 | 503,
+    readonly status: 400 | 401 | 403 | 404 | 409 | 422 | 429 | 502 | 503,
     message: string,
     readonly data: unknown = null,
   ) {

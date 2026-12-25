@@ -34,6 +34,7 @@ The tailnet policy lets `tag:ci` SSH as root into `tag:prod`; the `hishivam` nod
 Server-only secrets never pass through CI: `/etc/hishivam/env` (root, 600) holds `BUILD_TOKEN` and `ADMIN_LOGIN_TOKEN`,
 both generated there by `deploy-api.sh` when missing. hishivam-bot's deploy copies `ADMIN_LOGIN_TOKEN` into
 `/etc/hishivam-bot/env` (the bot confirms admin sign-ins with it).
+It also holds `S3_*` for the gallery and files (bucket `hishivam`, the same R2 keys as root's rclone config; added by hand).
 
 ## Adding a secret
 

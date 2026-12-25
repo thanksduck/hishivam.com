@@ -41,6 +41,13 @@ export function releaseDate(id: string) {
 export const ms = (n?: number | null) =>
   n == null ? "–" : n < 1000 ? `${n} ms` : `${(n / 1000).toFixed(1)} s`;
 
+export const fileSize = (bytes: number) =>
+  bytes < 1000
+    ? `${bytes} B`
+    : bytes < 1_000_000
+      ? `${Math.round(bytes / 1000)} KB`
+      : `${(bytes / 1_000_000).toFixed(1)} MB`;
+
 /** A friendly label for a stored user agent: "Chrome on macOS". */
 export function device(ua: string | null) {
   if (!ua) return "Unknown device";

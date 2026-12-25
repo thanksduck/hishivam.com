@@ -7,12 +7,22 @@ import {
 import type { DB } from "./db";
 import { builder } from "./lib/builder";
 import { errorHandler } from "./lib/errors";
-import { contentService, seedService, sessionService } from "./lib/services";
+import {
+  contentService,
+  filesService,
+  galleryService,
+  seedService,
+  sessionService,
+  vaultService,
+} from "./lib/services";
 
 /** Everything but `listen`, so tests run the same app against an in-memory database. */
 export async function createApp(db: DB) {
   await seedService.seedIfEmpty(db);
   await contentService.initialize(db);
+  galleryService.initialize(db);
+  filesService.initialize(db);
+  vaultService.initialize(db);
   sessionService.initialize(db);
   builder.initialize(db);
 

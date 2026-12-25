@@ -17,13 +17,19 @@ import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { promisify } from "node:util";
 import { brotliCompress, constants, gzip } from "node:zlib";
-import { INDEXNOW_KEY, SITE_DOMAIN, SITE_URL } from "@hishivam/config/app";
+import {
+  INDEXNOW_KEY,
+  PHOTO_PATH,
+  SITE_DOMAIN,
+  SITE_URL,
+} from "@hishivam/config/app";
 import { desc, notInArray } from "drizzle-orm";
 import type { DB } from "$/db";
 import { buildsTable } from "$/db/schema";
 import { INDEXNOW, SITE_ROOT, SITE_SRC } from "$/env";
 import { AppError } from "$/lib/errors";
 import { contentService } from "$/lib/services/content-services/content-service";
+import { galleryService } from "$/lib/services/gallery-services/gallery-service";
 
 /** Releases kept in SITE_ROOT/releases besides the live one (`bun run deploy -- --rollback` walks them). */
 const KEEP = 5;
@@ -264,6 +270,16 @@ class Builder {
       stage = join(src, `.build-${build.id}`);
       await this.#astroBuild(src, stage, snapshotFile, log);
       await cp(stage, out, { recursive: true });
+      try {
+        const photo = await galleryService.sitePhoto();
+        if (photo) {
+          await cp(photo, join(out, PHOTO_PATH));
+          log(`› photo from the gallery: ${PHOTO_PATH}`);
+        }
+      } catch {
+        // Must not stop every build: the site's default photo stays.
+        log("› gallery photo missing, default kept");
+      }
 
       const n = await this.#precompress(out);
       log(`› precompressed ${n} files`);

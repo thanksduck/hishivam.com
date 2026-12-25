@@ -1,5 +1,5 @@
-import { resolve } from "node:path";
-import { PORTS, SITE_URL } from "@hishivam/config/app";
+import { dirname, resolve } from "node:path";
+import { ADMIN_URL, PORTS, SITE_URL } from "@hishivam/config/app";
 
 export const NODE_ENV = process.env.NODE_ENV || "development";
 export const IS_PROD = NODE_ENV === "production";
@@ -11,6 +11,21 @@ export const DB_PATH =
   (IS_PROD
     ? "/var/lib/hishivam/hishivam.db"
     : resolve(import.meta.dir, "../data/hishivam.db"));
+
+/** The one photo kept on the server: the website copy of the gallery's pick, next to the database. */
+export const SITE_PHOTO =
+  process.env.SITE_PHOTO || resolve(dirname(DB_PATH), "site-photo.jpg");
+
+/** Object storage (R2, S3 or compatible) for the gallery and files. Unset: those pages say so. */
+export const S3 = {
+  endpoint: process.env.S3_ENDPOINT || "",
+  bucket: process.env.S3_BUCKET || "",
+  region: process.env.S3_REGION || "auto",
+  accessKeyId: process.env.S3_ACCESS_KEY_ID || "",
+  secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || "",
+};
+/** Dev can use the same bucket without touching production's objects. */
+export const S3_PREFIX = IS_PROD ? "" : "dev/";
 
 export const PUBLIC_SITE_URL = process.env.SITE_URL || SITE_URL;
 
@@ -39,6 +54,9 @@ export const ADMIN_TELEGRAM_IDS = new Set(
     .filter(Boolean)
     .map(Number),
 );
+
+/** The passkeys' relying party: the admin's hostname. */
+export const RP_ID = IS_PROD ? new URL(ADMIN_URL).hostname : "localhost";
 
 /** Bearer token hishivam-bot uses for /internal/admin-login/* (in /etc/hishivam/env and /etc/hishivam-bot/env).
  * Separate from BUILD_TOKEN. Unset in dev: open; unset in prod: closed. */

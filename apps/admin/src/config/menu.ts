@@ -2,8 +2,10 @@ import type { LucideIcon } from "lucide-react";
 import {
   Blocks,
   Briefcase,
+  Files,
   FolderKanban,
   Hammer,
+  Images,
   LayoutDashboard,
   Link2,
   MonitorSmartphone,
@@ -47,6 +49,8 @@ export const menu: MenuItem[] = [
     path: "/profile",
     tab: true,
   },
+  { id: "gallery", label: "Gallery", icon: Images, path: "/gallery" },
+  { id: "files", label: "Files", icon: Files, path: "/files", tab: true },
   {
     id: "links",
     label: "Profile links",

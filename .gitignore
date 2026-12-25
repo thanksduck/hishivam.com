@@ -10,3 +10,6 @@ apps/api/server.js
 *.db-wal
 *.db-shm
 apps/site/.build-*
+.env
+.env.*
+!.env.example

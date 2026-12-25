@@ -1,8 +1,11 @@
 import Elysia from "elysia";
 import { buildsController } from "./builds-controller";
 import { contentController } from "./content-controller";
+import { filesController } from "./files-controller";
+import { galleryController } from "./gallery-controller";
 import { postsController } from "./posts-controller";
 import { sessionsController } from "./sessions-controller";
+import { vaultController } from "./vault-controller";
 
 /** Everything under /api/v1/admin needs an admin session (protectedAdmin in each controller). */
 export const adminController = new Elysia({
@@ -11,5 +14,8 @@ export const adminController = new Elysia({
 })
   .use(contentController)
   .use(postsController)
+  .use(galleryController)
+  .use(filesController)
+  .use(vaultController)
   .use(buildsController)
   .use(sessionsController);
