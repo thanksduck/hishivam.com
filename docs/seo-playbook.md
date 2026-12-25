@@ -107,8 +107,8 @@ In the footer of the site and on the About/Support page:
 ### e) The same photo everywhere
 
 Use one headshot for GitHub, LinkedIn, X, Play Console and hishivam.com. Image matching is one of the
-ways engines decide two profiles are the same person. (hishivam.com has no photo yet: it should get one,
-in JSON-LD `image` too.)
+ways engines decide two profiles are the same person. hishivam.com serves it at
+`/shivam-shukla.jpg`, on `/about/` and as the JSON-LD `Person` `image`.
 
 ---
 

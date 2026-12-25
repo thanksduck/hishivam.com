@@ -6,7 +6,7 @@ import Nav from "@/components/Nav.astro";
 import { experience } from "@/data/experience";
 import { pageMeta } from "@/data/meta";
 import { posts } from "@/data/posts";
-import { fromBased, place, profile } from "@/data/profile";
+import { fromBased, photo, place, profile } from "@/data/profile";
 import "@/styles/global.css";
 
 type Props = {
@@ -60,7 +60,15 @@ const graph: Record<string, unknown>[] = [
     jobTitle: profile.title,
     description: `Product engineer ${fromBased}. ${profile.summary}`,
     url: site,
-    image: new URL("/og.png", Astro.site).toString(),
+    image: {
+      "@type": "ImageObject",
+      "@id": `${site}#photo`,
+      url: new URL(photo.src, Astro.site).toString(),
+      contentUrl: new URL(photo.src, Astro.site).toString(),
+      width: photo.size,
+      height: photo.size,
+      caption: profile.name,
+    },
     email: `mailto:${profile.email}`,
     telephone: `+${profile.whatsapp}`,
     sameAs: profile.socials.map((s) => s.href),

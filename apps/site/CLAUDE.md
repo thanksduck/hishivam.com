@@ -21,6 +21,8 @@ helpers (`screenshot()`, `featured`, `allSkills`). Types come from `@hishivam/ap
 - Posts: `data/posts.ts` holds the live ones, newest first, and `renderMarkdown()`. `/blog/`, its nav link and
   the feed links appear only once a post is live. A post with a project links to its case study and uses its share card;
   the project page links back. `bun run dev:drafts` shows unpublished posts too (needs `bun run dev:api`).
+- The headshot is `public/shivam-shukla.jpg` (`photo` in `data/profile.ts`): shown on `/about/` and used as the JSON-LD
+  `Person` `image`. To change it, replace the file and keep the name.
 - Socials are direct profile URLs: they feed JSON-LD `sameAs`.
 
 Production builds run on the server (`apps/api/src/lib/builder`, under Bun: `bun --bun run build`); code reaches

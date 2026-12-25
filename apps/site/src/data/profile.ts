@@ -12,6 +12,9 @@ export const place = { city, region, country };
 const hometown = "Phagwara";
 /** The one wording for location, everywhere on the site. */
 export const fromBased = `from ${hometown}, based in ${city}, ${region}, ${country}`;
+/** The headshot: public/ keeps its URL fixed for JSON-LD. Same photo as LinkedIn, GitHub and X. */
+export const photo = { src: "/shivam-shukla.jpg", size: 800 };
+
 /** facts.json on the home page, with that wording. */
 export const facts = { ...profile.facts, location: fromBased };
 /** The hero's small stat cell: short enough for one line on a phone. */
