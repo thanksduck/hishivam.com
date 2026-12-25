@@ -14,9 +14,9 @@ stored), and runs the same scripts used locally, in order: `deploy-api.sh`, `dep
 `/var/www/admin.hishivam.com/releases/<UTC>`, swaps `current`, keeps 5. `deploy.sh` ships the site's source, not a build: it installs it on the server, then asks
 hishivam-api to build it (`POST /internal/build?wait=1`, token from `/etc/hishivam/env`) and waits; a failed build
 leaves the live site as it was and puts the previous source back. Content edits never go through CI: the API
-rebuilds on its own. Then a smoke test checks `https://hishivam.com/` (and the API snapshot when the API shipped)
-returns 200, and, when the admin, nginx or API shipped, that `https://admin.hishivam.com/` is 200, its
-`/api/v1/auth/me` 401 (signed out) and `hishivam.com/api/v1/auth/me` 404 (the admin API answers only on the admin host). Deploys never overlap (`concurrency: deploy-production`).
+rebuilds on its own. The scripts health-check what they ship. Whether the sites answer
+is hishivam-bot's job, not CI's: every minute it checks the homepage, the API and the admin and messages on Telegram
+after two failures in a row (`deploy/projects.conf` in its repo). Deploys never overlap (`concurrency: deploy-production`).
 
 ## Where secrets live
 

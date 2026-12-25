@@ -127,24 +127,3 @@ jobs:
       - name: Site (source → build on the server)
         if: needs.changes.outputs.site == 'true'
         run: bash scripts/deploy.sh
-      - name: Smoke test
-        env:
-          API: ${{ needs.changes.outputs.api }}
-          ADMIN: ${{ needs.changes.outputs.admin }}
-          NGINX: ${{ needs.changes.outputs.nginx }}
-        run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' https://hishivam.com/)
-          echo "https://hishivam.com/ → $code"; [[ $code == 200 ]]
-          if [[ $API == true ]]; then
-            code=$(curl -s -o /dev/null -w '%{http_code}' https://hishivam.com/api/v1/public/snapshot)
-            echo "https://hishivam.com/api/v1/public/snapshot → $code"; [[ $code == 200 ]]
-          fi
-          if [[ $ADMIN == true || $NGINX == true || $API == true ]]; then
-            code=$(curl -s -o /dev/null -w '%{http_code}' https://admin.hishivam.com/)
-            echo "https://admin.hishivam.com/ → $code"; [[ $code == 200 ]]
-            # Signed out: 401 from the API through the admin's own origin, 404 on the public site.
-            code=$(curl -s -o /dev/null -w '%{http_code}' https://admin.hishivam.com/api/v1/auth/me)
-            echo "https://admin.hishivam.com/api/v1/auth/me → $code"; [[ $code == 401 ]]
-            code=$(curl -s -o /dev/null -w '%{http_code}' https://hishivam.com/api/v1/auth/me)
-            echo "https://hishivam.com/api/v1/auth/me → $code"; [[ $code == 404 ]]
-          fi
