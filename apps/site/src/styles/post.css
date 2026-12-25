@@ -60,6 +60,36 @@
   pre span {
     color: light-dark(var(--shiki-light), var(--shiki-dark));
   }
+  /* Wrapped at runtime (codeCopy in lib/fx/sections.ts). */
+  .code-block {
+    position: relative;
+
+    pre {
+      padding-right: 6rem;
+    }
+    button {
+      position: absolute;
+      top: 0.85rem;
+      right: 0.85rem;
+      height: 2rem;
+      border: 1px solid var(--line);
+      border-radius: 0.5rem;
+      background: var(--surface-2);
+      padding-inline: 0.7rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1;
+      transition:
+        color 0.2s,
+        border-color 0.2s;
+    }
+    button:hover,
+    button:focus-visible {
+      border-color: var(--accent);
+      color: var(--fg);
+    }
+  }
   table {
     display: block;
     overflow-x: auto;

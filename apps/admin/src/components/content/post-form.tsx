@@ -155,7 +155,7 @@ export function PostForm({ post }: { post?: PostRow }) {
       <Card>
         <CardTitle
           title="Post"
-          hint="Markdown. Start sections at ##: the title is the page's h1."
+          hint="Markdown. Start sections at ##: the title is the page's h1. Name the language after ``` (```ts) to colour code."
           action={
             <Button size="sm" onClick={() => setPreview((v) => !v)}>
               {preview ? "Write" : "Preview"}

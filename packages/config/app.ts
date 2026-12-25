@@ -14,3 +14,9 @@ export const PORTS = { site: 4322, api: 4380, admin: 4369 } as const;
 
 /** IndexNow key; the site serves it as /<key>.txt (apps/site/public). Pinged after every site build. */
 export const INDEXNOW_KEY = "0db4a62bf776d533333b06c3591ecb45";
+
+/** Shiki themes for code in blog posts: the site's build and the admin's preview use the same pair. */
+export const CODE_THEMES = {
+  light: "github-light-default",
+  dark: "github-dark-default",
+} as const;

@@ -413,6 +413,25 @@ export function springHeadline() {
   }
 }
 
+/** A copy button on each code block of a post. Added here, not in the markup, so crawlers read only the code. */
+export function codeCopy() {
+  for (const pre of $$<HTMLPreElement>(".post > pre")) {
+    // Around the block, not in it: the button stays put when long lines scroll.
+    const box = document.createElement("div");
+    box.className = "code-block";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.copy = pre.textContent ?? "";
+    btn.setAttribute("aria-label", "Copy code");
+    const label = document.createElement("span");
+    label.dataset.copyLabel = "";
+    label.textContent = "copy";
+    btn.append(label);
+    pre.replaceWith(box);
+    box.append(pre, btn);
+  }
+}
+
 export function copyButtons() {
   for (const btn of $$<HTMLButtonElement>("[data-copy]")) {
     const label = $("[data-copy-label]", btn);

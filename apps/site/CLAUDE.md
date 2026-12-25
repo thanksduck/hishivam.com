@@ -41,7 +41,7 @@ root, on a Mac, then commit); a project without a card falls back to `og.png`. `
 | `loader.ts` | terminal boot sequence → tile grid flips away (once per session) |
 | `network.ts` | hero canvas API graph: drifting nodes, pointer hub, data packets, click bursts |
 | `hero.ts` | glyph-decode name, letters repel from cursor, terminal role typer, scroll-out |
-| `sections.ts` | block-wipe headings, line reveals + highlighter, sticky stacking project cards, git-log experience, JSON typing, springy contact headline, copy button, velocity marquee |
+| `sections.ts` | block-wipe headings, line reveals + highlighter, sticky stacking project cards, git-log experience, JSON typing, springy contact headline, copy buttons (email, code blocks in posts), velocity marquee |
 | `sphere.ts` | draggable 3D tag sphere |
 | `chrome.ts` | nav pill, progress bar, active links, circular mobile menu, circular theme switch |
 

@@ -24,7 +24,7 @@ export const postsController = new Elysia({
     },
     { body: postCreateBody },
   )
-  /** Markdown → HTML for the editor. The site renders with Astro, which adds code colours. */
+  /** Markdown → HTML for the editor. Code colours are added by the site's build and by the admin (lib/highlight.ts). */
   .post("/preview", ({ body }) => ok(Bun.markdown.html(body.body)), {
     body: postPreviewBody,
   })

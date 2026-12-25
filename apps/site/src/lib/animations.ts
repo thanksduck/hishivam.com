@@ -18,6 +18,7 @@ import {
 import { loaderTimeline } from "./fx/loader";
 import { heroNetwork } from "./fx/network";
 import {
+  codeCopy,
   copyButtons,
   coverScans,
   gitLog,
@@ -58,6 +59,7 @@ export function initPage() {
   liveClock();
   themeToggle(reduced);
   mobileMenu(() => lenis, reduced);
+  codeCopy();
   copyButtons();
   if (reduced) return;
   splitChars();

@@ -159,6 +159,9 @@
       padding: 0.9rem 1rem;
       line-height: 1.55;
     }
+    pre span {
+      color: light-dark(var(--shiki-light), var(--shiki-dark));
+    }
     th,
     td {
       padding: 0.2rem 1rem 0.2rem 0;
