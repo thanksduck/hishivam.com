@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { experience } from "@/data/experience";
 import { faqs } from "@/data/faq";
+import { messageHelp } from "@/data/message";
 import { posts } from "@/data/posts";
 import { fromBased, profile } from "@/data/profile";
 import { projects } from "@/data/projects";
@@ -24,7 +25,7 @@ ${profile.about.join("\n\n")}
 - Email: ${profile.email}
 - Profiles: ${profile.socials.map((s) => `[${s.label}](${s.href})`).join(", ")}
 - Education: ${profile.education.degree}, ${profile.education.school}
-
+${messageHelp}
 ## Projects
 
 ${projects

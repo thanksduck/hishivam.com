@@ -3,6 +3,7 @@ import { openDb } from "./db";
 import { DB_PATH, PORT } from "./env";
 import { builder } from "./lib/builder";
 import { postScheduler } from "./lib/scheduler";
+import { messageService } from "./lib/services";
 
 const app = (await createApp(openDb())).listen({
   port: PORT,
@@ -15,3 +16,4 @@ export type Server = typeof app;
 
 await builder.ensureLive();
 postScheduler.start();
+messageService.start();

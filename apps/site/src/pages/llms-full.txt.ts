@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { experience } from "@/data/experience";
 import { faqs } from "@/data/faq";
+import { messageHelp } from "@/data/message";
 import { posts } from "@/data/posts";
 import { profile } from "@/data/profile";
 import { credit, projects } from "@/data/projects";
@@ -20,7 +21,7 @@ ${profile.about.join("\n\n")}
 - Website: ${url("/")}
 - Email: ${profile.email}
 - Profiles: ${profile.socials.map((s) => `[${s.label}](${s.href})`).join(", ")}
-
+${messageHelp}
 # Questions
 
 ${faqs.map((f) => `## ${f.q}\n\n${f.a}`).join("\n\n")}

@@ -1,3 +1,4 @@
+import { SITE_DOMAIN } from "@hishivam/config/app";
 import { experience } from "./experience";
 import { fromBased, profile } from "./profile";
 import { projects } from "./projects";
@@ -48,7 +49,7 @@ export const faqs: Faq[] = [
   },
   {
     q: `How do I hire or contact ${name}?`,
-    a: `Email ${profile.email}, message +${profile.whatsapp} on WhatsApp, or send a DM to ${profile.twitter.handle} on X.${
+    a: `Email ${profile.email}, send a message with the form at ${SITE_DOMAIN}/#contact, or send a DM to ${profile.twitter.handle} on X.${
       profile.facts.openToWork ? ` ${name} is available for new projects.` : ""
     }`,
   },

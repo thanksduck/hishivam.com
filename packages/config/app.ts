@@ -9,6 +9,16 @@ export const ADMIN_URL = `https://${ADMIN_DOMAIN}`;
 /** The Telegram bot (hishivam-bot) that admin sign-in goes through: t.me/<bot>?start=login_<nonce>. */
 export const TELEGRAM_BOT = "hishivambot";
 
+/** Where the contact form and AI agents send a message (POST); hishivam-bot delivers it on Telegram. */
+export const MESSAGE_PATH = "/api/v1/public/messages";
+/** Characters per field (`[min, max]` for the text). Here, not in the API: the server's site build has no API source. */
+export const MESSAGE_LIMITS = {
+  name: 80,
+  contact: 120,
+  agent: 60,
+  text: [10, 2000],
+} as const;
+
 /** Local dev ports; nginx proxies /api to API_PORT in production. */
 export const PORTS = { site: 4322, api: 4380, admin: 4369 } as const;
 

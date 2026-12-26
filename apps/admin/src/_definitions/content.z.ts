@@ -5,7 +5,6 @@ import {
   LIMITS,
   SLUG_MAX,
   SLUG_PATTERN,
-  WHATSAPP_PATTERN,
 } from "@hishivam/api/types/limits";
 import { z } from "zod";
 import { zList, zOptStr, zPattern, zStr, zUrl } from "./fields.z";
@@ -34,10 +33,6 @@ export const profileFields = {
   tagline: zStr(P.tagline, "The tagline"),
   summary: zStr(P.summary, "The summary"),
   email: z.email("A valid email address.").max(P.email),
-  whatsapp: zPattern(
-    WHATSAPP_PATTERN,
-    "Country code + number, digits only (e.g. 919876543210).",
-  ),
   twitterHandle: zStr(P.twitterHandle, "The handle"),
   twitterHref: zUrl(LIMITS.link.href),
   about: zList(P.about, 1, "paragraph"),
@@ -59,7 +54,6 @@ export const zProfile = z.object({
   tagline: profileFields.tagline,
   summary: profileFields.summary,
   email: profileFields.email,
-  whatsapp: profileFields.whatsapp,
   twitter: z.object({
     handle: profileFields.twitterHandle,
     href: profileFields.twitterHref,

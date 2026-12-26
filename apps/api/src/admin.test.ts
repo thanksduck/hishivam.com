@@ -319,7 +319,7 @@ describe("content writes: SQLite → memory → queued build", () => {
     const { createdAt, updatedAt, ...body } = profile;
     const r = await admin("/profile", {
       method: "PUT",
-      body: { ...body, whatsapp: "12ab", roles: [] },
+      body: { ...body, email: "not-an-email", roles: [] },
     });
     expect(r.status).toBe(422);
     expect(queue).not.toHaveBeenCalled();

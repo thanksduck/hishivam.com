@@ -346,13 +346,48 @@
     background: var(--accent);
     color: var(--accent-ink);
   }
-  .btn-whatsapp {
-    background: #25d366;
-    color: #06240f;
-  }
   .btn-ghost {
     border: 1px solid var(--line);
     color: var(--fg);
+  }
+  .btn[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  /* ---------- Contact form ---------- */
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .field label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .field :is(input, textarea) {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--muted) 70%, transparent);
+    border-radius: 0.6rem;
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+    font-size: 1rem;
+  }
+  .field textarea {
+    min-height: 7.5rem;
+    max-height: 60vh;
+    resize: vertical;
+    field-sizing: content;
+  }
+  .field :is(input, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .field :is(input, textarea):user-invalid {
+    border-color: #e5484d;
   }
   /* fill sweeps up from the bottom on hover */
   .btn::before {

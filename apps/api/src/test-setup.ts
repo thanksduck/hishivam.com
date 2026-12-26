@@ -17,3 +17,19 @@ Object.assign(process.env, {
   S3_ACCESS_KEY_ID: "test",
   S3_SECRET_ACCESS_KEY: "test",
 });
+
+/** A stand-in for hishivam-bot: keeps what it was sent, answers `status`. */
+export const bot = {
+  got: [] as Record<string, unknown>[],
+  status: 200,
+  server: Bun.serve({
+    port: 0,
+    hostname: "127.0.0.1",
+    async fetch(req): Promise<Response> {
+      if (bot.status === 200)
+        bot.got.push((await req.json()) as Record<string, unknown>);
+      return new Response(null, { status: bot.status });
+    },
+  }),
+};
+process.env.BOT_URL = `http://127.0.0.1:${bot.server.port}`;

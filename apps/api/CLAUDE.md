@@ -81,6 +81,13 @@ src/
   that receives the key, the code or a passkey's PRF output. Losing `vault_keys` loses the files: it is in the hourly
   DB backup. The objects themselves have no second copy.
 
+## Messages
+
+`POST /api/v1/public/messages` takes `{ name, contact, message, agent? }` from the site's form and AI agents (documented for
+them in llms.txt). `messageService` stores it, answers, then posts it to hishivam-bot (`BOT_URL`, `127.0.0.1:8787/message`,
+Bearer ADMIN_LOGIN_TOKEN), which sends it to Telegram; the row is deleted once delivered and retried every minute until then.
+5 per IP and 40 in all per hour. `website` is a honeypot. No phone number goes on the site or in the seed: the repo is public.
+
 ## Endpoints
 
 | Route | What |
@@ -88,6 +95,7 @@ src/
 | `GET /health` | liveness (deploy health check) |
 | `GET /api/v1/public/snapshot` | everything the site renders (published only), ETag / 304 |
 | `GET /api/v1/public/profile`, `/projects`, `/projects/:slug` | pieces of the same snapshot |
+| `POST /api/v1/public/messages` | a message to Shivam, delivered on Telegram |
 | `POST /internal/build?wait=1&reason=…` | build the site from memory; `wait=1` answers when live (422 + log on failure) |
 | `POST /internal/reload?wait=1` | re-read SQLite into memory (after an edit outside the API), then build |
 | `GET /internal/builds` | the last 20 builds with their log tails |

@@ -33,6 +33,7 @@ import {
   wipeHeadings,
 } from "./fx/sections";
 import { tagSphere } from "./fx/sphere";
+import { messageForm } from "./message-form";
 
 export { prefersReducedMotion };
 
@@ -61,6 +62,7 @@ export function initPage() {
   mobileMenu(() => lenis, reduced);
   codeCopy();
   copyButtons();
+  messageForm();
   if (reduced) return;
   splitChars();
 

@@ -22,8 +22,6 @@ export const profileTable = snakeCase.table(
     tagline: s.text().notNull(),
     summary: s.text().notNull(),
     email: s.text().notNull(),
-    /** Country code + number, digits only (wa.me links). */
-    whatsapp: s.text().notNull(),
     twitter: s
       .text({ mode: "json" })
       .$type<{ handle: string; href: string }>()

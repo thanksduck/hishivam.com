@@ -62,6 +62,11 @@ export const RP_ID = IS_PROD ? new URL(ADMIN_URL).hostname : "localhost";
  * Separate from BUILD_TOKEN. Unset in dev: open; unset in prod: closed. */
 export const ADMIN_LOGIN_TOKEN = process.env.ADMIN_LOGIN_TOKEN || "";
 
+/** hishivam-bot on this server: it delivers site messages to Telegram (POST /message, bearer ADMIN_LOGIN_TOKEN).
+ * Unset in dev: messages wait in the database and nothing is sent. */
+export const BOT_URL =
+  process.env.BOT_URL || (IS_PROD ? "http://127.0.0.1:8787" : "");
+
 /** Admin sessions: idle expiry (rolling, extended on every request) and a hard cap from sign-in. */
 export const SESSION_IDLE_DAYS = Number(process.env.SESSION_IDLE_DAYS || 7);
 export const SESSION_MAX_DAYS = Number(process.env.SESSION_MAX_DAYS || 30);

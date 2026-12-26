@@ -96,7 +96,7 @@ const links = [
   </nav>
   <div class="container-x flex flex-wrap gap-x-5 gap-y-2 pb-8 font-mono text-xs text-muted">
     <a href={`mailto:${profile.email}`} class="text-fg">{profile.email}</a>
-    <a href={`https://wa.me/${profile.whatsapp}`} target="_blank" rel="noopener" class="text-[#25d366]">WhatsApp</a>
+    <a href="/#contact" data-menu-link class="text-accent">Message {profile.firstName}</a>
     {profile.socials.map((s) => <a href={s.href} target="_blank" rel="noopener">{s.label}</a>)}
   </div>
 </div>

@@ -6,7 +6,6 @@ import {
   LIMITS,
   SLUG_MAX,
   SLUG_PATTERN,
-  WHATSAPP_PATTERN,
 } from "$/types/limits";
 
 // Built from types/limits.ts; the admin's Zod schemas use the same numbers.
@@ -32,7 +31,6 @@ export const profileBody = t.Object({
   tagline: str(P.tagline),
   summary: str(P.summary),
   email: t.String({ format: "email", maxLength: P.email }),
-  whatsapp: t.String({ pattern: WHATSAPP_PATTERN }),
   twitter: t.Object({
     handle: str(P.twitterHandle),
     href: url(LIMITS.link.href),

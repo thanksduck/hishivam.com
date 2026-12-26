@@ -70,7 +70,12 @@ const graph: Record<string, unknown>[] = [
       caption: profile.name,
     },
     email: `mailto:${profile.email}`,
-    telephone: `+${profile.whatsapp}`,
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "business enquiries",
+      email: profile.email,
+      url: `${site}#contact`,
+    },
     sameAs: profile.socials.map((s) => s.href),
     alumniOf: {
       "@type": "CollegeOrUniversity",

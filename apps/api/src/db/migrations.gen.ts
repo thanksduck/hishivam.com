@@ -5,6 +5,7 @@ import m1 from "../../drizzle/20261215192827_pale_agent_zero/migration.sql" with
 import m2 from "../../drizzle/20261225063625_misty_vivisector/migration.sql" with { type: "text" };
 import m3 from "../../drizzle/20261225194701_calm_anita_blake/migration.sql" with { type: "text" };
 import m4 from "../../drizzle/20261225195657_massive_black_tarantula/migration.sql" with { type: "text" };
+import m5 from "../../drizzle/20261226045325_stormy_echo/migration.sql" with { type: "text" };
 
 export const migrations: MigrationsJournal = [
   { sql: m0, timestamp: 1797359648000, name: "20261215183408_mysterious_wolfsbane" }, // mysterious_wolfsbane
@@ -12,4 +13,5 @@ export const migrations: MigrationsJournal = [
   { sql: m2, timestamp: 1798180585000, name: "20261225063625_misty_vivisector" }, // misty_vivisector
   { sql: m3, timestamp: 1798228021000, name: "20261225194701_calm_anita_blake" }, // calm_anita_blake
   { sql: m4, timestamp: 1798228617000, name: "20261225195657_massive_black_tarantula" }, // massive_black_tarantula
+  { sql: m5, timestamp: 1798260805000, name: "20261226045325_stormy_echo" }, // stormy_echo
 ];

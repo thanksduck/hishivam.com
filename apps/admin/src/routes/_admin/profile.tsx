@@ -178,20 +178,6 @@ function ProfileForm({ profile }: { profile: Content["profile"] }) {
               {(x) => <x.TextField label="Email" type="email" required />}
             </form.AppField>
             <form.AppField
-              name="whatsapp"
-              validators={{ onChange: f.whatsapp }}
-            >
-              {(x) => (
-                <x.TextField
-                  label="WhatsApp"
-                  required
-                  inputMode="numeric"
-                  transform={(v) => v.replace(/\D/g, "")}
-                  hint="Country code + number, digits only."
-                />
-              )}
-            </form.AppField>
-            <form.AppField
               name="twitter.handle"
               validators={{ onChange: f.twitterHandle }}
             >

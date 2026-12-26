@@ -71,5 +71,3 @@ export const SLUG_MAX = 64;
 export const CMD_PATTERN = "^[a-z0-9][a-z0-9-]*$";
 /** A file in the site's src/assets/projects. */
 export const IMAGE_PATTERN = "^[\\w.-]+\\.(?:png|jpe?g|webp)$";
-/** wa.me number: country code + number, digits only. */
-export const WHATSAPP_PATTERN = "^[1-9]\\d{7,14}$";

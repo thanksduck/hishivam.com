@@ -1,8 +1,9 @@
 import Elysia, { t } from "elysia";
-import { contentService } from "$/lib/services";
+import { contentService, messageService, requestMeta } from "$/lib/services";
 import { ok } from "$/lib/utils";
+import { messageBody } from "$/lib/validations";
 
-/** Read-only content for the site build, agents and anyone else. Served from memory. */
+/** Content for the site build, agents and anyone else (read-only, from memory), and messages to Shivam. */
 export const publicController = new Elysia({
   name: "public_controller",
   prefix: "/public",
@@ -18,4 +19,16 @@ export const publicController = new Elysia({
     {
       params: t.Object({ slug: t.String({ pattern: "^[a-z0-9-]{1,64}$" }) }),
     },
+  )
+  /** The site's form and AI agents. Goes to Shivam's Telegram through hishivam-bot. */
+  .post(
+    "/messages",
+    ({ body, request }) => {
+      messageService.receive(body, requestMeta(request).ip);
+      return ok(
+        null,
+        "Message sent. Shivam will reply to the contact you gave.",
+      );
+    },
+    { body: messageBody },
   );

@@ -11,6 +11,7 @@ import {
   contentService,
   filesService,
   galleryService,
+  messageService,
   seedService,
   sessionService,
   vaultService,
@@ -23,6 +24,7 @@ export async function createApp(db: DB) {
   galleryService.initialize(db);
   filesService.initialize(db);
   vaultService.initialize(db);
+  messageService.initialize(db);
   sessionService.initialize(db);
   builder.initialize(db);
 
