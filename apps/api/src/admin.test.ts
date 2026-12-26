@@ -325,6 +325,35 @@ describe("content writes: SQLite → memory → queued build", () => {
     expect(queue).not.toHaveBeenCalled();
   });
 
+  test("messages: list, mark read, delete", async () => {
+    const sent = await call("/api/v1/public/messages", {
+      method: "POST",
+      body: {
+        name: "Asha",
+        message: "Hello from the form",
+        phone: "9876543210",
+      },
+    });
+    expect(sent.status).toBe(200);
+    const list = async () => (await admin("/messages")).json.data;
+    const [m] = await list();
+    expect(m).toMatchObject({
+      name: "Asha",
+      phone: "9876543210",
+      readAt: null,
+    });
+    const read = { method: "PUT", body: { read: true } };
+    expect((await admin(`/messages/${m.id}/read`, read)).status).toBe(200);
+    expect((await list())[0].readAt).toBeTruthy();
+    expect(
+      (await admin(`/messages/${m.id}`, { method: "DELETE" })).status,
+    ).toBe(200);
+    expect(await list()).toHaveLength(0);
+    expect(
+      (await admin(`/messages/${m.id}`, { method: "DELETE" })).status,
+    ).toBe(404);
+  });
+
   test("links: add, edit, reorder, remove; duplicates refused", async () => {
     const add = await admin("/links", {
       method: "POST",

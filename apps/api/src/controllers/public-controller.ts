@@ -27,7 +27,9 @@ export const publicController = new Elysia({
       messageService.receive(body, requestMeta(request).ip);
       return ok(
         null,
-        "Message sent. Shivam will reply to the contact you gave.",
+        body.email || body.phone
+          ? "Message sent. Shivam can reply to the contact you gave."
+          : "Message sent. No email or phone was given, so Shivam can't reply.",
       );
     },
     { body: messageBody },

@@ -9,7 +9,8 @@ let db: DB;
 let app: App;
 const good = {
   name: "Asha",
-  contact: "asha@example.com",
+  email: "asha@example.com",
+  phone: "+91 98765 43210",
   message: "I would like to talk about a project.",
 };
 const post = (body: object, ip = "203.0.113.1", form = false) =>
@@ -27,7 +28,8 @@ const post = (body: object, ip = "203.0.113.1", form = false) =>
         : JSON.stringify(body),
     }),
   );
-const waiting = () => db.select().from(messagesTable).all();
+const rows = () => db.select().from(messagesTable).all();
+const waiting = () => rows().filter((m) => !m.deliveredAt);
 
 beforeEach(async () => {
   db = openDb(":memory:");
@@ -38,18 +40,34 @@ beforeEach(async () => {
 afterAll(() => bot.server.stop(true));
 
 describe("POST /public/messages", () => {
-  test("reaches the bot, then leaves the database", async () => {
+  test("reaches the bot once and stays for the admin", async () => {
     const res = await post({ ...good, agent: "Claude" });
     expect(res.status).toBe(200);
     await messageService.deliver();
     expect(bot.got).toHaveLength(1);
     expect(bot.got[0]).toMatchObject({
       name: "Asha",
-      contact: "asha@example.com",
+      email: "asha@example.com",
+      phone: "+91 98765 43210",
       agent: "Claude",
       text: good.message,
     });
+    await messageService.deliver();
+    expect(bot.got).toHaveLength(1);
     expect(waiting()).toHaveLength(0);
+    expect(rows()).toHaveLength(1);
+  });
+
+  test("email and phone are optional", async () => {
+    const { name, message } = good;
+    expect((await post({ name, message })).status).toBe(200);
+    expect((await post({ name, message, email: "", phone: "" })).status).toBe(
+      200,
+    );
+    await messageService.deliver();
+    for (const m of bot.got)
+      expect(m).toMatchObject({ email: null, phone: null });
+    expect(bot.got).toHaveLength(2);
   });
 
   test("waits while the bot is down and goes out later", async () => {
@@ -71,7 +89,8 @@ describe("POST /public/messages", () => {
   test("refuses blank, short, long and multi-line fields", async () => {
     for (const bad of [
       { name: " " },
-      { contact: "" },
+      { email: "not an email" },
+      { phone: "call me" },
       { message: "hi" },
       { message: " ".repeat(20) },
       { message: "x".repeat(2001) },
@@ -95,6 +114,25 @@ describe("POST /public/messages", () => {
     expect((await post(good, "192.0.2.1")).status).toBe(429);
     await messageService.deliver();
   });
+});
+
+test("the admin's list needs a session", async () => {
+  await post(good);
+  for (const [method, path] of [
+    ["GET", ""],
+    ["DELETE", `/${rows()[0]!.id}`],
+  ])
+    expect(
+      (
+        await app.handle(
+          new Request(`http://localhost/api/v1/admin/messages${path}`, {
+            method,
+          }),
+        )
+      ).status,
+    ).toBe(401);
+  expect(rows()).toHaveLength(1);
+  await messageService.deliver();
 });
 
 test("the profile has no phone number", async () => {

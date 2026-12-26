@@ -4,6 +4,7 @@ export const qk = {
   content: ["admin", "content"] as const,
   media: ["admin", "media"] as const,
   gallery: ["admin", "gallery"] as const,
+  messages: ["admin", "messages"] as const,
   files: ["admin", "files"] as const,
   vault: ["admin", "vault"] as const,
   postPreview: (body: string) => ["admin", "post-preview", body] as const,

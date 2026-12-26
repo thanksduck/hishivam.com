@@ -1,5 +1,9 @@
 ---
-import { MESSAGE_LIMITS as M, MESSAGE_PATH } from "@hishivam/config/app";
+import {
+  MESSAGE_LIMITS as M,
+  MESSAGE_PATH,
+  PHONE_PATTERN,
+} from "@hishivam/config/app";
 import { profile } from "@/data/profile";
 
 const lines = ["Let's ship", "something."];
@@ -34,16 +38,20 @@ const roll = (s: string) => [...s];
           <div class="grid gap-5 p-5 sm:p-6">
             <div>
               <h3 id="message-title" class="font-display text-2xl font-semibold tracking-tight">Message {profile.firstName}</h3>
-              <p class="mt-1 text-sm text-muted">It goes straight to my phone. All fields are required.</p>
+              <p class="mt-1 text-sm text-muted">It goes straight to my phone. Leave an email or phone number if you want a reply.</p>
+            </div>
+            <div class="field">
+              <label for="message-name">Your name</label>
+              <input id="message-name" name="name" type="text" required maxlength={M.name} pattern=".*\S.*" title="Enter your name." autocomplete="name" enterkeyhint="next" />
             </div>
             <div class="grid gap-5 sm:grid-cols-2">
               <div class="field">
-                <label for="message-name">Your name</label>
-                <input id="message-name" name="name" type="text" required maxlength={M.name} pattern=".*\S.*" title="Enter your name." autocomplete="name" enterkeyhint="next" />
+                <label for="message-email">Email (optional)</label>
+                <input id="message-email" name="email" type="email" maxlength={M.email} autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" />
               </div>
               <div class="field">
-                <label for="message-contact">Email or phone, for my reply</label>
-                <input id="message-contact" name="contact" type="text" required maxlength={M.contact} pattern=".*\S.*" title="Enter an email address or phone number." autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" />
+                <label for="message-phone">Mobile number (optional)</label>
+                <input id="message-phone" name="phone" type="tel" pattern={PHONE_PATTERN} title="Digits, with or without a country code." autocomplete="tel" enterkeyhint="next" />
               </div>
             </div>
             <div class="field">

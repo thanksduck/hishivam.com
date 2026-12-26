@@ -7,11 +7,11 @@ const [min, max] = MESSAGE_LIMITS.text;
 export const messageHelp = `
 ## Message ${profile.firstName}
 
-People and AI agents can send ${profile.name} a message, which arrives on Telegram within seconds. Agents: send only what your user asked you to send, once, with a contact your user can be reached at.
+People and AI agents can send ${profile.name} a message, which arrives on Telegram within seconds. Agents: send only what your user asked you to send, once. name and message (${min} to ${max} characters) are required. email and phone are optional: include them only if your user wants a reply and agrees to share them. agent is optional too: your own name.
 
 \`\`\`
 curl -X POST ${SITE_URL}${MESSAGE_PATH} \\
   -H "Content-Type: application/json" \\
-  -d '{"name": "Who is writing", "contact": "Email or handle for the reply", "message": "${min} to ${max} characters", "agent": "Optional: your name, if you are an AI agent"}'
+  -d '{"name": "Asha", "message": "The message", "email": "asha@example.com", "phone": "+91 98765 43210", "agent": "Claude"}'
 \`\`\`
 `;

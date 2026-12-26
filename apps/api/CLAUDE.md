@@ -83,9 +83,10 @@ src/
 
 ## Messages
 
-`POST /api/v1/public/messages` takes `{ name, contact, message, agent? }` from the site's form and AI agents (documented for
+`POST /api/v1/public/messages` takes `{ name, message, email?, phone?, agent? }` from the site's form and AI agents (documented for
 them in llms.txt). `messageService` stores it, answers, then posts it to hishivam-bot (`BOT_URL`, `127.0.0.1:8787/message`,
-Bearer ADMIN_LOGIN_TOKEN), which sends it to Telegram; the row is deleted once delivered and retried every minute until then.
+Bearer ADMIN_LOGIN_TOKEN), which sends it to Telegram; `deliveredAt` is set once Telegram has it, retried
+every minute until then. Rows stay for the admin's Messages page until deleted there.
 5 per IP and 40 in all per hour. `website` is a honeypot. No phone number goes on the site or in the seed: the repo is public.
 
 ## Endpoints
@@ -112,6 +113,7 @@ Bearer ADMIN_LOGIN_TOKEN), which sends it to Telegram; the row is deleted once d
 | `/api/v1/admin/{links,experience,skills}` | `POST`, `PUT /:id`, `DELETE /:id`, `PUT /order {ids}` |
 | `/api/v1/admin/projects` | `POST` (draft), `GET`/`PUT`/`DELETE /:slug`, `PATCH /:slug/status`, `PUT /order {slugs}` |
 | `/api/v1/admin/posts` | `POST` (draft), `PUT`/`DELETE /:slug`, `PATCH /:slug/status {status, publishAt?}`, `POST /preview` (Markdown → HTML) |
+| `/api/v1/admin/messages` | `GET` (newest first), `PUT /:id/read {read}`, `DELETE /:id` |
 | `/api/v1/admin/builds` | `GET` (status, history, releases), `GET /:id` (log), `POST` (rebuild), `POST /rollback {release}` |
 | `/api/v1/admin/sessions` | `GET`, `DELETE /:id`, `POST /revoke-others` |
 

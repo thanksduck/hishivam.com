@@ -3,6 +3,7 @@ import { buildsController } from "./builds-controller";
 import { contentController } from "./content-controller";
 import { filesController } from "./files-controller";
 import { galleryController } from "./gallery-controller";
+import { messagesController } from "./messages-controller";
 import { postsController } from "./posts-controller";
 import { sessionsController } from "./sessions-controller";
 import { vaultController } from "./vault-controller";
@@ -17,5 +18,6 @@ export const adminController = new Elysia({
   .use(galleryController)
   .use(filesController)
   .use(vaultController)
+  .use(messagesController)
   .use(buildsController)
   .use(sessionsController);

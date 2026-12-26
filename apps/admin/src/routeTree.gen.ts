@@ -16,6 +16,7 @@ import { Route as AdminBuildsRouteImport } from './routes/_admin/builds'
 import { Route as AdminFilesRouteImport } from './routes/_admin/files'
 import { Route as AdminGalleryRouteImport } from './routes/_admin/gallery'
 import { Route as AdminLinksRouteImport } from './routes/_admin/links'
+import { Route as AdminMessagesRouteImport } from './routes/_admin/messages'
 import { Route as AdminProfileRouteImport } from './routes/_admin/profile'
 import { Route as AdminSessionsRouteImport } from './routes/_admin/sessions'
 import { Route as AdminExperienceIndexRouteImport } from './routes/_admin/experience/index'
@@ -63,6 +64,11 @@ const AdminGalleryRoute = AdminGalleryRouteImport.update({
 const AdminLinksRoute = AdminLinksRouteImport.update({
   id: '/links',
   path: '/links',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMessagesRoute = AdminMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminProfileRoute = AdminProfileRouteImport.update({
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/files': typeof AdminFilesRoute
   '/gallery': typeof AdminGalleryRoute
   '/links': typeof AdminLinksRoute
+  '/messages': typeof AdminMessagesRoute
   '/profile': typeof AdminProfileRoute
   '/sessions': typeof AdminSessionsRoute
   '/experience/$id': typeof AdminExperienceIdRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/files': typeof AdminFilesRoute
   '/gallery': typeof AdminGalleryRoute
   '/links': typeof AdminLinksRoute
+  '/messages': typeof AdminMessagesRoute
   '/profile': typeof AdminProfileRoute
   '/sessions': typeof AdminSessionsRoute
   '/': typeof AdminIndexRoute
@@ -188,6 +196,7 @@ export interface FileRoutesById {
   '/_admin/files': typeof AdminFilesRoute
   '/_admin/gallery': typeof AdminGalleryRoute
   '/_admin/links': typeof AdminLinksRoute
+  '/_admin/messages': typeof AdminMessagesRoute
   '/_admin/profile': typeof AdminProfileRoute
   '/_admin/sessions': typeof AdminSessionsRoute
   '/_admin/': typeof AdminIndexRoute
@@ -213,6 +222,7 @@ export interface FileRouteTypes {
     | '/files'
     | '/gallery'
     | '/links'
+    | '/messages'
     | '/profile'
     | '/sessions'
     | '/experience/$id'
@@ -234,6 +244,7 @@ export interface FileRouteTypes {
     | '/files'
     | '/gallery'
     | '/links'
+    | '/messages'
     | '/profile'
     | '/sessions'
     | '/'
@@ -257,6 +268,7 @@ export interface FileRouteTypes {
     | '/_admin/files'
     | '/_admin/gallery'
     | '/_admin/links'
+    | '/_admin/messages'
     | '/_admin/profile'
     | '/_admin/sessions'
     | '/_admin/'
@@ -328,6 +340,13 @@ declare module '@tanstack/react-router' {
       path: '/links'
       fullPath: '/links'
       preLoaderRoute: typeof AdminLinksRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/messages': {
+      id: '/_admin/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof AdminMessagesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/profile': {
@@ -436,6 +455,7 @@ interface AdminRouteChildren {
   AdminFilesRoute: typeof AdminFilesRoute
   AdminGalleryRoute: typeof AdminGalleryRoute
   AdminLinksRoute: typeof AdminLinksRoute
+  AdminMessagesRoute: typeof AdminMessagesRoute
   AdminProfileRoute: typeof AdminProfileRoute
   AdminSessionsRoute: typeof AdminSessionsRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -458,6 +478,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminFilesRoute: AdminFilesRoute,
   AdminGalleryRoute: AdminGalleryRoute,
   AdminLinksRoute: AdminLinksRoute,
+  AdminMessagesRoute: AdminMessagesRoute,
   AdminProfileRoute: AdminProfileRoute,
   AdminSessionsRoute: AdminSessionsRoute,
   AdminIndexRoute: AdminIndexRoute,

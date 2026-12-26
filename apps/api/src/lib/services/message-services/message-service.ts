@@ -1,5 +1,5 @@
 import { MESSAGE_LIMITS } from "@hishivam/config/app";
-import { asc, count, eq } from "drizzle-orm";
+import { asc, count, desc, eq, isNull } from "drizzle-orm";
 import type { DB } from "$/db";
 import { messagesTable, type SelectMessage } from "$/db/schema";
 import { ADMIN_LOGIN_TOKEN, BOT_URL } from "$/env";
@@ -15,7 +15,7 @@ const RETRY = 60_000;
 
 /**
  * Messages from the site's form and from AI agents. Each is stored first, so none is lost while the bot or
- * Telegram is down, then hishivam-bot (same server) sends it to Shivam's Telegram and the row is deleted.
+ * Telegram is down, then hishivam-bot (same server) sends it to Shivam's Telegram. The admin lists them all.
  */
 class MessageService {
   #db!: DB;
@@ -45,7 +45,8 @@ class MessageService {
       .values({
         id: crypto.randomUUID(),
         name: body.name.trim(),
-        contact: body.contact.trim(),
+        email: body.email || null,
+        phone: body.phone?.trim() || null,
         agent: body.agent?.trim() ?? null,
         text,
       })
@@ -53,10 +54,47 @@ class MessageService {
     void this.deliver();
   }
 
+  // ── admin ────────────────────────────────────────────────────────────
+
+  list() {
+    return this.#db
+      .select()
+      .from(messagesTable)
+      .orderBy(desc(messagesTable.createdAt))
+      .all();
+  }
+
+  setRead(id: string, read: boolean) {
+    if (!this.#set(id, { readAt: read ? new Date() : null }))
+      throw new AppError(404, "No such message.");
+  }
+
+  remove(id: string) {
+    const gone = this.#db
+      .delete(messagesTable)
+      .where(eq(messagesTable.id, id))
+      .returning({ id: messagesTable.id })
+      .all();
+    if (!gone.length) throw new AppError(404, "No such message.");
+  }
+
+  #set(id: string, values: Partial<SelectMessage>) {
+    return this.#db
+      .update(messagesTable)
+      .set(values)
+      .where(eq(messagesTable.id, id))
+      .returning({ id: messagesTable.id })
+      .all().length;
+  }
+
   #limit(ip: string) {
     const now = Date.now();
     this.#recent = this.#recent.filter((r) => now - r.at < HOUR);
-    const waiting = this.#db.select({ n: count() }).from(messagesTable).get();
+    const waiting = this.#db
+      .select({ n: count() })
+      .from(messagesTable)
+      .where(isNull(messagesTable.deliveredAt))
+      .get();
     if (
       this.#recent.length >= PER_HOUR ||
       this.#recent.filter((r) => r.ip === ip).length >= PER_IP ||
@@ -82,11 +120,12 @@ class MessageService {
       const waiting = this.#db
         .select()
         .from(messagesTable)
+        .where(isNull(messagesTable.deliveredAt))
         .orderBy(asc(messagesTable.createdAt))
         .all();
       for (const m of waiting) {
         await this.#send(m);
-        this.#db.delete(messagesTable).where(eq(messagesTable.id, m.id)).run();
+        this.#set(m.id, { deliveredAt: new Date() });
       }
     } catch (e) {
       // Never log the message itself.
@@ -94,14 +133,14 @@ class MessageService {
     }
   }
 
-  async #send({ id, name, contact, agent, text }: SelectMessage) {
+  async #send({ id, name, email, phone, agent, text }: SelectMessage) {
     const res = await fetch(`${BOT_URL}/message`, {
       method: "POST",
       headers: {
         authorization: `Bearer ${ADMIN_LOGIN_TOKEN}`,
         "content-type": "application/json",
       },
-      body: JSON.stringify({ id, name, contact, agent, text }),
+      body: JSON.stringify({ id, name, email, phone, agent, text }),
       signal: AbortSignal.timeout(45_000),
     });
     if (!res.ok) throw new Error(`hishivam-bot answered ${res.status}`);

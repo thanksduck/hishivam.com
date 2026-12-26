@@ -18,6 +18,7 @@ export function messageForm() {
   on(form, "submit", async (e) => {
     e.preventDefault();
     if (button.disabled) return;
+    const data = Object.fromEntries(new FormData(form));
     button.disabled = true;
     label.textContent = "Sending…";
     say("");
@@ -25,12 +26,16 @@ export function messageForm() {
       const res = await fetch(form.action, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        body: JSON.stringify(data),
         signal: AbortSignal.timeout(20_000),
       });
       if (res.ok) {
         form.reset();
-        say("Sent ✓ I'll reply to the contact you gave.");
+        say(
+          data.email || data.phone
+            ? "Sent ✓ I'll reply to the contact you gave."
+            : "Sent ✓ Thank you.",
+        );
       } else if (res.status === 429)
         say("Too many messages for now. Please email me instead.", true);
       else if (res.status === 422)
