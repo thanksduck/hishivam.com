@@ -33,7 +33,9 @@ add nodes with the `ld` prop. `pages/llms.txt.ts` renders `/llms.txt` from the s
 aliases (`siteName`, `aliases` on the profile) feed `<title>`, `og:site_name` and the JSON-LD. The social card
 is `public/og.png`, plus one `public/og/<slug>.jpg` per project, all drawn by `scripts/og.mjs` (`bun run og` from the
 root, on a Mac, then commit); a project without a card falls back to `og.png`. `data/faq.ts` feeds the questions on
-`/about/`, their `FAQPage` JSON-LD, `/llms.txt` and `/llms-full.txt`. Meta descriptions (150-160 characters) are in `data/meta.ts`: add one per new project. The location wording is `fromBased`, built on `place` in
+`/about/`, their `FAQPage` JSON-LD, `/llms.txt` and `/llms-full.txt`. Meta descriptions (150-160 characters, also og/twitter): the fixed pages' are in `data/meta.ts`; a project's is its
+admin Summary, a post's its admin Description. `bun run seo:check` after a build fails on a duplicate description, a
+non-apex canonical or a sitemap URL that isn't a canonical page. The location wording is `fromBased`, built on `place` in
 `data/profile.ts`, parsed from the profile's "City, Region · Country".
 
 ## Animation map (`src/lib/fx/`)

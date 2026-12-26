@@ -19,7 +19,8 @@
     "api:logs": "ssh root@hishivam journalctl -u hishivam-api -f",
     "api:status": "ssh root@hishivam systemctl status hishivam-api --no-pager",
     "storage:check": "bun run --cwd apps/api storage:check",
-    "og": "bun run --cwd apps/site og"
+    "og": "bun run --cwd apps/site og",
+    "seo:check": "bun run --cwd apps/site seo:check"
   },
   "workspaces": {
     "catalog": {
