@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import ProjectCover from "@/components/ProjectCover.astro";
 import { projectMeta } from "@/data/meta";
 import { postDate, posts } from "@/data/posts";
+import { profile } from "@/data/profile";
 import {
   credit,
   isAuthor,
@@ -138,6 +139,7 @@ const ld = [
             <div class="p-5">
               <p class="label">role</p>
               <p class="mt-2 font-mono text-sm text-[var(--cv)]">{p.role}</p>
+              <a href="/about/" rel="author" class="mt-2 inline-block text-sm underline decoration-[var(--cv)] underline-offset-4">Built by {profile.name}</a>
               {
                 p.year && (
                   <>

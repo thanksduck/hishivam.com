@@ -10,7 +10,7 @@ const [city = "", region = ""] = area.split(", ");
 export const place = { city, region, country };
 
 /** Hometown; the profile's location is the current base. */
-const hometown = "Phagwara";
+export const hometown = "Phagwara";
 /** The one wording for location, everywhere on the site. */
 export const fromBased = `from ${hometown}, based in ${city}, ${region}, ${country}`;
 /** The headshot: one fixed URL for the page and JSON-LD; the admin's gallery can replace the file. */
