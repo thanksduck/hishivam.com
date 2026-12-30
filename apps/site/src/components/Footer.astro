@@ -1,4 +1,5 @@
 ---
+import { SITE_DOMAIN } from "@hishivam/config/app";
 import { posts } from "@/data/posts";
 import { profile } from "@/data/profile";
 
@@ -28,7 +29,7 @@ const phrase = [profile.name, profile.title, profile.facts.specialization];
   <div class="container-x mt-10 flex flex-col gap-4 font-mono text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
     <p>© {new Date().getFullYear()} {profile.name}. All rights reserved.</p>
     <p>
-      <a href="/about/" class="hover:text-fg">About</a> · <a href="/projects/" class="hover:text-fg">Projects</a>
+      <a href="/about/" class="hover:text-fg">About</a> · <a href="/projects/" class="hover:text-fg">Projects</a> · <a href={`https://tools.${SITE_DOMAIN}/`} class="hover:text-fg">Free tools</a>
       {posts.length > 0 && <>· <a href="/blog/" class="hover:text-fg">Blog</a></>}
     </p>
     <p>Hi Shivam · <span class="text-accent">hishivam.com</span> · Built with Astro + GSAP</p>

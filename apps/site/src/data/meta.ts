@@ -11,7 +11,7 @@ export const pageMeta = {
   home: `Shivam Shukla is a product engineer ${fromBased}, building backends, web and mobile apps, and AI features end to end.`,
   about: `About ${profile.name}, product engineer (backend & AI) from ${hometown}, based in ${place.city}. Builder of SpentOwl; typed Bun + Elysia APIs, apps and AI features.`,
   projects:
-    "Projects by Shivam Shukla: SpentOwl, MyAstaLife, Khata Connect, Tubeforge and more. See what each product does, the stack behind it and his role in it.",
+    "Projects by Shivam Shukla: SpentOwl, Hishivam Tools, MyAstaLife, Khata Connect and more. See what each product does, the stack behind it and his role.",
   blog: "Blog by Shivam Shukla: problems from building and running his own products and how he solved them, with the real code in Bun, Elysia, SQLite and Drizzle.",
 };
 

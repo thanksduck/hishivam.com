@@ -131,6 +131,56 @@
       "featured": true
     },
     {
+      "slug": "tools",
+      "title": "Hishivam Tools",
+      "kicker": "My product · Web app · Open source",
+      "summary": "Hishivam Tools is a free set of PDF, image, SVG, QR and link tools with a live whiteboard: no sign-up, and no files are kept. Built solo by Shivam Shukla.",
+      "description": [
+        "Hishivam Tools does the small jobs people usually hand to a site full of ads: merge, compress or unlock a PDF, bring a photo under the size a form accepts, turn a logo into an SVG, make a UPI or Wi-Fi QR code. There is no account and no watermark, and an uploaded file is deleted the moment its job ends.",
+        "PDF work runs in an engine I wrote in Rust. Each job gets its own process with limits on time and memory, so a hostile file can't reach the rest of the server. Pictures go through Bun's own image tools, and much of the rest, such as cropping, QR codes and SVG work, never leaves the browser.",
+        "Draw is a whiteboard for flowcharts, org charts and handwriting. People can draw together live from one link, keep going without internet, and their changes merge when they are back online. Every tool keeps its settings in the address, so a bookmark opens it ready to use."
+      ],
+      "highlights": [
+        "Over 35 tools, free and without an account",
+        "PDF engine in Rust, one sandboxed process per job",
+        "Live whiteboard that also works offline",
+        "Files deleted as soon as the job ends",
+        "Every setting in the URL, so any tool can be bookmarked",
+        "Push-to-deploy CI that ships only what changed"
+      ],
+      "stack": [
+        "Bun",
+        "Elysia",
+        "Rust",
+        "WebAssembly",
+        "React 19",
+        "TanStack",
+        "SQLite",
+        "Tailwind CSS"
+      ],
+      "role": "Solo build",
+      "year": "2026",
+      "accent": "#ffb547",
+      "image": "tools.png",
+      "path": "tools.hishivam.com",
+      "links": [
+        {
+          "label": "Open the tools",
+          "href": "https://tools.hishivam.com/"
+        },
+        {
+          "label": "Draw",
+          "href": "https://tools.hishivam.com/draw"
+        },
+        {
+          "label": "Source",
+          "href": "https://github.com/sivm99/tools"
+        }
+      ],
+      "appCategory": "UtilitiesApplication",
+      "featured": true
+    },
+    {
       "slug": "myastalife",
       "title": "MyAstaLife",
       "kicker": "Live · Play Store · App Store · Web",
